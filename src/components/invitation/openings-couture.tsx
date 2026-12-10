@@ -72,9 +72,9 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
   const doors = DOORS;
   const beyond = artwork?.story ?? "/invitations/chateau-garden.jpg";
   const gold = theme.line;
-  // Tight crop on the door leaves / handle line — less ornate arch, more wood & brass.
-  const doorPos = "50% 52%";
-  const doorZoom = "172%";
+  // The still is already a close portrait of the doors, bow, and card.
+  const doorPos = "50% 46%";
+  const doorZoom = "104%";
 
   return (
     <button
@@ -160,7 +160,7 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       <div
         className="pointer-events-none absolute inset-0 z-[12]"
         style={{
-          background: "linear-gradient(180deg, rgba(18,14,10,0.28) 0%, transparent 12%, transparent 86%, rgba(18,14,10,0.4) 100%)",
+          background: "linear-gradient(180deg, rgba(40,28,16,0.1) 0%, transparent 10%, transparent 90%, rgba(40,28,16,0.16) 100%)",
         }}
       />
 
