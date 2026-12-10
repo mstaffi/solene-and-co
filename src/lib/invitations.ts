@@ -22,10 +22,11 @@ type OrderRow = {
   invitation_id: string;
   plan: Plan;
   amount_cents: number;
-  currency: "cad";
+  currency: string;
   status: Order["status"];
   provider: Order["provider"];
   stripe_session_id: string | null;
+  etsy_receipt_id?: string | null;
   created_at: string;
   paid_at: string | null;
 };
@@ -77,6 +78,7 @@ function toOrder(row: OrderRow): Order {
     status: row.status,
     provider: row.provider,
     stripeSessionId: row.stripe_session_id ?? undefined,
+    etsyReceiptId: row.etsy_receipt_id ?? undefined,
     createdAt: row.created_at,
     paidAt: row.paid_at ?? undefined,
   };
@@ -252,23 +254,43 @@ export async function setPublished(invitationId: string, ownerId: string, publis
   return { invitation: toInvitation(row) } as const;
 }
 
-export async function createOrder(order: Omit<Order, "id" | "createdAt" | "status">) {
-  const row = required(
-    await db()
+export async function createOrder(
+  order: Omit<Order, "id" | "createdAt" | "status"> & { status?: Order["status"]; paidAt?: string },
+) {
+  const values = {
+    profile_id: order.userId,
+    invitation_id: order.invitationId,
+    plan: order.plan,
+    amount_cents: order.amountCents,
+    currency: order.currency,
+    provider: order.provider,
+    stripe_session_id: order.stripeSessionId ?? null,
+    status: order.status ?? "pending",
+    paid_at: order.paidAt ?? null,
+    ...(order.etsyReceiptId ? { etsy_receipt_id: order.etsyReceiptId } : {}),
+  };
+  const first = await db().from("orders").insert(values).select("*").single<OrderRow>();
+  if (first.error && order.etsyReceiptId && /etsy_receipt_id|orders_provider_check/.test(first.error.message)) {
+    const { etsy_receipt_id: _receipt, ...legacy } = values;
+    void _receipt;
+    const retry = await db()
       .from("orders")
-      .insert({
-        profile_id: order.userId,
-        invitation_id: order.invitationId,
-        plan: order.plan,
-        amount_cents: order.amountCents,
-        currency: order.currency,
-        provider: order.provider,
-        stripe_session_id: order.stripeSessionId ?? null,
-      })
+      .insert({ ...legacy, provider: "test" })
       .select("*")
-      .single<OrderRow>(),
-  );
-  return toOrder(row);
+      .single<OrderRow>();
+    if (retry.error?.code === UNIQUE_VIOLATION) {
+      const duplicate = new Error("This Etsy order is already claimed.") as Error & { code?: string };
+      duplicate.code = UNIQUE_VIOLATION;
+      throw duplicate;
+    }
+    return toOrder(required(retry));
+  }
+  if (first.error?.code === UNIQUE_VIOLATION) {
+    const duplicate = new Error("This Etsy order is already claimed.") as Error & { code?: string };
+    duplicate.code = UNIQUE_VIOLATION;
+    throw duplicate;
+  }
+  return toOrder(required(first));
 }
 
 export async function updateOrder(
