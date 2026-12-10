@@ -499,7 +499,7 @@ export function InvitationEditor({
                 />
               </Group>
 
-              <Group title="Music" hint="Original Solène & Co. compositions, played in the browser. No licensing needed.">
+              <Group title="Music" hint="Original Solène Digital Studio compositions, played in the browser. No licensing needed.">
                 <Toggle checked={content.musicEnabled} onChange={(musicEnabled) => update({ musicEnabled })}>
                   Play background music when guests open the invitation
                 </Toggle>

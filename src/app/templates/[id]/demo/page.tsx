@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/templates/[id]/de
   const { id } = await params;
   const template = getTemplate(id);
   return {
-    title: template ? `${template.name}: live demo · Solène & Co.` : "Demo · Solène & Co.",
+    title: template ? `${template.name}: live demo · Solène Digital Studio` : "Demo · Solène Digital Studio",
     robots: { index: false },
   };
 }

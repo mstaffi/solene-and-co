@@ -1,4 +1,4 @@
--- Solène & Co. platform upgrade: guest lists, dietary notes, payment states.
+-- Solène Digital Studio platform upgrade: guest lists, dietary notes, payment states.
 -- Run once in the Supabase SQL editor on projects created from the original schema.
 
 alter table public.rsvps add column if not exists dietary text not null default '';

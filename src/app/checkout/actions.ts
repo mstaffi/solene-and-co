@@ -45,7 +45,7 @@ export async function startCheckoutAction(formData: FormData) {
       orderId: order.id,
       invitationId: invitation.id,
       amountCents: details.amountCents,
-      productName: `Solène & Co. ${details.name} · ${template?.name ?? "Invitation"}`,
+      productName: `Solène Digital Studio ${details.name} · ${template?.name ?? "Invitation"}`,
       customerEmail: user.email,
       successUrl: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${origin}/checkout/${invitation.id}?canceled=1`,

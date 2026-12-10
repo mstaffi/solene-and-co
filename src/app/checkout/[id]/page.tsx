@@ -28,7 +28,7 @@ export default function CheckoutPage({ params, searchParams }: PageProps<"/check
 const NOTICES: Record<string, string> = {
   canceled: "Payment was cancelled. You have not been charged. Choose a plan whenever you are ready.",
   stripe: "We could not reach our payment provider. You have not been charged. Please try again in a moment.",
-  unavailable: "Online payments are not available yet. Please contact Solène & Co. to complete your order.",
+  unavailable: "Online payments are not available yet. Please contact Solène Digital Studio to complete your order.",
 };
 
 async function Checkout({ params, searchParams }: PageProps<"/checkout/[id]">) {

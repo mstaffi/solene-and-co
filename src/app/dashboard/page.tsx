@@ -13,7 +13,7 @@ import { PLANS, getTemplate } from "@/lib/templates";
 import { publishAction, unpublishAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "My invitations · Solène & Co.",
+  title: "My invitations · Solène Digital Studio",
   robots: { index: false },
 };
 

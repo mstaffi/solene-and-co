@@ -11,7 +11,7 @@ import { getOwnedInvitation } from "@/lib/invitations";
 import { DEFAULT_TEMPLATE_ID, DESIGN_COOKIE, getTemplate } from "@/lib/templates";
 
 export const metadata: Metadata = {
-  title: "Create your invitation · Solène & Co.",
+  title: "Create your invitation · Solène Digital Studio",
 };
 
 export default function CreatePage({ searchParams }: PageProps<"/create">) {

@@ -380,7 +380,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           <p className={`${nameClass} mt-4 text-4xl`} style={{ color: theme.accent }}>
             {firstNames(content)}
           </p>
-          <p className="mt-3 font-sans text-[9px] uppercase tracking-[0.3em] text-[var(--muted)]">An invitation by Solène &amp; Co.</p>
+          <p className="mt-3 font-sans text-[9px] uppercase tracking-[0.3em] text-[var(--muted)]">An invitation by Solène Digital Studio</p>
           {mode === "demo" && <DemoActions template={template} />}
         </footer>
       </div>

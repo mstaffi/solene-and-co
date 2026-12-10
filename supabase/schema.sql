@@ -1,4 +1,4 @@
--- Solène & Co. production schema (Supabase)
+-- Solène Digital Studio production schema (Supabase)
 -- Run once in the Supabase SQL editor.
 --
 -- Every table has row level security enabled and no policies, so the public

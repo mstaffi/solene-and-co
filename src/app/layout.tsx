@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Fraunces, Italiana, Outfit, Pinyon_Script } from "next/font/google";
+import { BRAND_MARK, BRAND_NAME } from "@/lib/brand";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -40,10 +41,10 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Solène & Co. · Digital invitations",
+  title: `${BRAND_NAME} · Digital invitations`,
   description:
     "Luxury animated digital invitations for weddings and celebrations. Browse templates, open a live demo, and make it yours.",
-  icons: { icon: "/brand/solene-mark.png" },
+  icons: { icon: BRAND_MARK },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

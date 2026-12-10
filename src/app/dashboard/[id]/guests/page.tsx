@@ -12,7 +12,7 @@ import { MEALS, displayNames } from "@/lib/options";
 import type { Rsvp } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Guests & RSVPs · Solène & Co.",
+  title: "Guests & RSVPs · Solène Digital Studio",
   robots: { index: false },
 };
 

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/i/[slug]">): Prom
   const { slug } = await params;
   const invitation = await getPublishedInvitation(slug);
   const template = getTemplate(invitation?.templateId);
-  if (!invitation || !template) return { title: "Invitation · Solène & Co.", robots: { index: false } };
+  if (!invitation || !template) return { title: "Invitation · Solène Digital Studio", robots: { index: false } };
 
   const { content } = invitation;
   const names = displayNames(content.couple, true);
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/i/[slug]">): Prom
       title,
       description,
       url: `/i/${invitation.slug}`,
-      siteName: "Solène & Co.",
+      siteName: "Solène Digital Studio",
       images: [{ url: image, alt: names }],
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },

@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { TEMPLATE_LIST } from "@/lib/templates";
 
 export const metadata: Metadata = {
-  title: "Solène Moments: browse invitations by experience · Solène & Co.",
+  title: "Solène Moments: browse invitations by experience · Solène Digital Studio",
   description: "Choose the feeling first: grand entrances, romantic reveals, floral romance, playful celebrations and more.",
 };
 

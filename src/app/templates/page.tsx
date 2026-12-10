@@ -5,7 +5,7 @@ import { TemplateGallery } from "@/components/storefront/TemplateGallery";
 import { TEMPLATE_LIST } from "@/lib/templates";
 
 export const metadata: Metadata = {
-  title: "Invitation templates · Solène & Co.",
+  title: "Invitation templates · Solène Digital Studio",
 };
 
 export default function TemplatesPage() {
