@@ -8,7 +8,7 @@ function originFrom(request: Request) {
 }
 
 export async function GET(request: Request) {
-  if (!etsyKey()) return new Response("Not found", { status: 404 });
+  if (!(await etsyKey())) return new Response("Not found", { status: 404 });
   const url = new URL(request.url);
   const code = url.searchParams.get("code") ?? "";
   const state = url.searchParams.get("state") ?? "";

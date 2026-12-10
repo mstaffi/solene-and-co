@@ -17,7 +17,7 @@ export async function claimEtsyPurchase(input: { userId: string; orderNumber: st
     return { error: "Enter the order number from your Etsy receipt email. It looks like 1234567890." };
   }
 
-  const products = etsyProducts();
+  const products = await etsyProducts();
   if (products.length === 0) return { error: SETUP };
 
   const receipt = await fetchEtsyReceipt(receiptId);

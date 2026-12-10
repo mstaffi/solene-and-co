@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { etsyConnectUrl, etsyKey, etsySetupKeyMatches, newOauthPair } from "@/lib/etsy";
+import { getCurrentUser } from "@/lib/auth";
+import { etsyConnectUrl, newOauthPair } from "@/lib/etsy";
 
 function originFrom(request: Request) {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -7,13 +8,12 @@ function originFrom(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const key = new URL(request.url).searchParams.get("key") ?? "";
-  if (!etsySetupKeyMatches(key) || !etsyKey()) {
-    return new Response("Not found", { status: 404 });
-  }
+  const setup = new URL("/access/etsy/setup", originFrom(request));
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.redirect(setup);
   const pair = newOauthPair();
-  const url = etsyConnectUrl(originFrom(request), pair.verifier, pair.state);
-  if (!url) return new Response("Not found", { status: 404 });
+  const url = await etsyConnectUrl(originFrom(request), pair.verifier, pair.state);
+  if (!url) return NextResponse.redirect(setup);
   const response = NextResponse.redirect(url);
   const secure = process.env.NODE_ENV === "production";
   response.cookies.set("etsy_oauth_state", pair.state, {
