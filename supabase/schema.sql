@@ -46,8 +46,9 @@ create table if not exists public.orders (
   amount_cents integer not null,
   currency text not null default 'cad',
   status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'expired')),
-  provider text not null check (provider in ('stripe', 'test')),
+  provider text not null check (provider in ('stripe', 'test', 'etsy')),
   stripe_session_id text unique,
+  etsy_receipt_id text unique,
   created_at timestamptz not null default now(),
   paid_at timestamptz
 );
@@ -93,11 +94,22 @@ alter table public.rsvps enable row level security;
 alter table public.media enable row level security;
 alter table public.guests enable row level security;
 
+-- One row: the shop's Etsy API tokens, written when the shop connects.
+create table if not exists public.etsy_auth (
+  id integer primary key default 1 check (id = 1),
+  shop_id text not null,
+  refresh_token text not null,
+  access_token text,
+  access_expires_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.etsy_auth enable row level security;
+
 -- Only the server's secret key (service_role) gets table access. The
 -- publishable key's roles (anon, authenticated) are deliberately not granted.
 grant usage on schema public to service_role;
 grant select, insert, update, delete
-  on public.profiles, public.sessions, public.invitations, public.orders, public.rsvps, public.media, public.guests
+  on public.profiles, public.sessions, public.invitations, public.orders, public.rsvps, public.media, public.guests, public.etsy_auth
   to service_role;
 
 -- Private bucket: photos are served through /media/{file} on the site.

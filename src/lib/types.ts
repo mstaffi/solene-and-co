@@ -214,10 +214,11 @@ export type Order = {
   invitationId: string;
   plan: Plan;
   amountCents: number;
-  currency: "cad";
+  currency: string;
   status: "pending" | "paid" | "failed" | "expired";
-  provider: "stripe";
+  provider: "stripe" | "etsy" | "test";
   stripeSessionId?: string;
+  etsyReceiptId?: string;
   createdAt: string;
   paidAt?: string;
 };

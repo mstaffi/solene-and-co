@@ -177,7 +177,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
                       <td className="px-4 py-3">{formatDate(order.paidAt ?? order.createdAt)}</td>
                       <td className="px-4 py-3">{invitation ? displayNames(invitation.content.couple, true) : "Untitled"}</td>
                       <td className="px-4 py-3">{PLANS[order.plan].name}</td>
-                      <td className="px-4 py-3">${(order.amountCents / 100).toFixed(2)} CAD</td>
+                      <td className="px-4 py-3">${(order.amountCents / 100).toFixed(2)} {order.currency.toUpperCase()}</td>
                     </tr>
                   );
                 })}
