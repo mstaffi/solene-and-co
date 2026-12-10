@@ -12,6 +12,7 @@ const COVERS = {
   monarch: "/templates/royal-monarch.jpg",
   flora: "/templates/royal-flora.jpg",
   etoile: "/templates/royal-etoile.jpg",
+  etoileCard: "/templates/royal-etoile-card.png",
   celeste: "/templates/royal-celeste.jpg",
 } as const;
 
@@ -424,10 +425,11 @@ const SPARKS = Array.from({ length: 18 }, (_, i) => ({
   delay: (seeded(i + 240) * 2.8).toFixed(2),
 }));
 
-/** The original watercolor night card. Touch the north star; names write themselves onto the cream paper. */
+/** Deckled night card on a soft tabletop atmosphere — not a rectangular photo crop. Touch the north star. */
 export function StarlightOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
-  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3500);
+  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3600);
   const photo = artwork?.backdrop ?? COVERS.etoile;
+  const card = artwork?.story ?? COVERS.etoileCard;
   const gold = theme.line;
 
   return (
@@ -438,56 +440,107 @@ export function StarlightOpening({ theme, first, second, nameClass, className, o
       className={`relative block w-full overflow-hidden ${className}`}
       style={{ background: theme.stage }}
     >
-      <Photo src={photo} className="absolute inset-0 h-full w-full scale-110 object-cover blur-[7px]" pos="50% 60%" />
-      <div className="absolute inset-0" style={{ background: `${theme.stage}e0` }} />
+      <motion.div
+        className="absolute inset-0"
+        animate={opened && !reduced ? { scale: 1.08, opacity: 0.55 } : { scale: 1, opacity: 1 }}
+        transition={{ duration: 2, ease: CINEMA }}
+      >
+        <Photo src={photo} className="absolute inset-0 h-full w-full scale-125 object-cover blur-[26px] brightness-[0.62] saturate-[1.08]" pos="42% 60%" />
+      </motion.div>
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `
+            radial-gradient(ellipse 70% 55% at 50% 42%, rgba(80,55,120,0.28) 0%, transparent 70%),
+            linear-gradient(180deg, ${theme.stage}40 0%, ${theme.stage}22 45%, ${theme.stage}aa 100%)
+          `,
+        }}
+      />
 
       <motion.div
-        className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-4"
-        style={{ transformOrigin: "50% 58%" }}
-        animate={opened && !reduced ? { scale: 2.15, opacity: 0 } : { scale: 1, opacity: 1 }}
-        transition={opened ? { delay: 1.7, duration: 1.45, ease: [0.5, 0, 0.6, 1] } : { duration: 0.3 }}
+        className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-5 pb-10 pt-8"
+        style={{ transformOrigin: "50% 32%", perspective: "1400px" }}
+        animate={
+          opened && !reduced
+            ? { scale: 1.48, y: "12%" }
+            : stage === "pressing"
+              ? { scale: 0.985 }
+              : stage === "closed" && !reduced
+                ? { scale: [1, 1.01, 1], rotateZ: [0, -0.4, 0.3, 0] }
+                : { scale: 1 }
+        }
+        transition={
+          opened
+            ? { duration: 2.15, ease: CINEMA }
+            : stage === "pressing"
+              ? { duration: 0.28 }
+              : { duration: 13, repeat: Infinity, ease: "easeInOut" }
+        }
       >
-        <p className="font-sans text-[9px] uppercase tracking-[0.46em]" style={{ color: gold }}>
+        <motion.p
+          className="font-sans text-[9px] uppercase tracking-[0.46em]"
+          style={{ color: gold, textShadow: "0 1px 14px rgba(8,4,20,0.7)" }}
+          animate={{ opacity: opened ? 0 : 0.92 }}
+          transition={{ duration: 0.45 }}
+        >
           Sous les étoiles
-        </p>
+        </motion.p>
 
-        <div className="relative w-[min(72%,340px)] shadow-[0_30px_60px_-20px_rgba(10,8,24,0.65)]" style={{ aspectRatio: "3 / 4.15" }}>
-          <Photo src={photo} className="absolute inset-0 h-full w-full object-cover" pos="50% 42%" />
+        <div
+          className="relative"
+          style={{
+            width: "min(78vw, 22rem, calc(min(70dvh, 640px) * 0.62))",
+            filter: "drop-shadow(0 28px 36px rgba(4,2,14,0.55)) drop-shadow(0 2px 8px rgba(0,0,0,0.35))",
+          }}
+        >
+          <Photo src={card} className="relative block h-auto w-full select-none object-contain" />
 
-          {SPARKS.map((spark, i) => (
+          {SPARKS.slice(0, 12).map((spark, i) => (
             <motion.span
               key={i}
-              className="absolute rounded-full"
-              style={{ left: `${spark.left}%`, top: `${spark.top}%`, width: `${spark.size}px`, height: `${spark.size}px`, background: gold }}
-              animate={opened ? { opacity: 0, scale: 1.6 } : { opacity: [0.25, 0.9, 0.25] }}
-              transition={opened ? { duration: 0.9, ease: CINEMA } : { duration: 3.8, repeat: Infinity, delay: Number(spark.delay), ease: "easeInOut" }}
+              className="pointer-events-none absolute rounded-full"
+              style={{
+                left: `${18 + Number(spark.left) * 0.55}%`,
+                top: `${8 + Number(spark.top) * 0.35}%`,
+                width: `${spark.size}px`,
+                height: `${spark.size}px`,
+                background: gold,
+                boxShadow: `0 0 7px ${gold}`,
+              }}
+              animate={opened ? { opacity: 0, scale: 1.8 } : { opacity: [0.15, 0.75, 0.15] }}
+              transition={
+                opened
+                  ? { duration: 0.75, ease: CINEMA }
+                  : { duration: 3.4, repeat: Infinity, delay: Number(spark.delay), ease: "easeInOut" }
+              }
             />
           ))}
 
           <motion.div
-            className="absolute left-[38%] top-[22%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ background: `radial-gradient(circle, ${gold} 0%, ${gold}55 28%, transparent 68%)` }}
+            className="pointer-events-none absolute left-[46%] top-[22%] h-[4.5rem] w-[4.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ background: `radial-gradient(circle, ${gold}d0 0%, ${gold}55 28%, transparent 68%)` }}
             animate={
               opened
-                ? { scale: reduced ? 2 : 8, opacity: reduced ? 0.3 : [0.5, 0.9, 0.12] }
-                : { scale: [1, 1.12, 1], opacity: 0.7 }
+                ? { scale: reduced ? 2.4 : 9, opacity: reduced ? 0.35 : [0.75, 1, 0.06] }
+                : { scale: [1, 1.18, 1], opacity: [0.55, 1, 0.55] }
             }
-            transition={opened ? { duration: 1.5, ease: CINEMA } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+            transition={opened ? { duration: 1.55, ease: CINEMA } : { duration: 2.7, repeat: Infinity, ease: "easeInOut" }}
           />
 
           <motion.div
-            className="@container absolute inset-x-[12%] bottom-[12%] text-center"
+            className="@container absolute inset-x-[14%] top-[58%] z-10 -translate-y-1/2 text-center"
             initial={false}
             animate={opened ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ delay: opened ? (reduced ? 0.08 : 0.85) : 0, duration: 0.85, ease: CINEMA }}
+            transition={{ delay: opened ? (reduced ? 0.08 : 0.9) : 0, duration: 0.9, ease: CINEMA }}
           >
-            <Couple first={first} second={second} nameClass={nameClass} color="#2F2A26" gold={gold} stacked />
+            <Couple first={first} second={second} nameClass={nameClass} color="#2A2420" gold={gold} stacked />
           </motion.div>
         </div>
 
         <div className="h-4">{stage === "closed" && <Prompt color={theme.stageInk} label="Touch the star" />}</div>
       </motion.div>
-      <Wash open={opened} color={theme.paper} delay={reduced ? 0.15 : 2.55} />
+
+      <Wash open={opened} color={theme.paper} delay={reduced ? 0.15 : 2.65} />
     </button>
   );
 }

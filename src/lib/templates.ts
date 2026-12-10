@@ -893,7 +893,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     description: "Gold stars on a lavender night; touch the brightest to begin.",
     cover: "/templates/royal-etoile.jpg",
     opening: "starlight",
-    artwork: { backdrop: "/templates/royal-etoile.jpg" },
+    artwork: { backdrop: "/templates/royal-etoile.jpg", story: "/templates/royal-etoile-card.png" },
     nameFont: "italiana",
     theme: {
       paper: "#201B30",
