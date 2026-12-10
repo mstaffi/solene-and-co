@@ -16,6 +16,7 @@ export type MomentId =
 export type OpeningStyle =
   | "doors"
   | "envelope"
+  | "rose"
   | "curtain"
   | "bloom"
   | "starlight"

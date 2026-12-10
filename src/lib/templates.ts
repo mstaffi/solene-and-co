@@ -678,6 +678,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     badge: "Premium",
     cover: "/templates/royal-imperial.jpg",
     opening: "doors",
+    artwork: { backdrop: "/templates/royal-imperial.jpg" },
     nameFont: "italiana",
     theme: {
       paper: "#F2E7DC",
@@ -731,7 +732,8 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     description: "A rose envelope, a terracotta wax seal, and a letter that rises.",
     badge: "New",
     cover: "/templates/royal-majestic.jpg",
-    opening: "envelope",
+    opening: "rose",
+    artwork: { backdrop: "/templates/royal-majestic.jpg" },
     nameFont: "script",
     theme: {
       paper: "#F7EEE9",
@@ -785,6 +787,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     badge: "Premium",
     cover: "/templates/royal-monarch.jpg",
     opening: "curtain",
+    artwork: { backdrop: "/templates/royal-monarch.jpg" },
     nameFont: "display",
     theme: {
       paper: "#F2E7DC",
@@ -838,6 +841,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     badge: "New",
     cover: "/templates/royal-flora.jpg",
     opening: "bloom",
+    artwork: { backdrop: "/templates/royal-flora.jpg" },
     nameFont: "script",
     theme: {
       paper: "#F8F0EA",
@@ -889,6 +893,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     description: "Gold stars on a lavender night; touch the brightest to begin.",
     cover: "/templates/royal-etoile.jpg",
     opening: "starlight",
+    artwork: { backdrop: "/templates/royal-etoile.jpg" },
     nameFont: "italiana",
     theme: {
       paper: "#201B30",
@@ -941,6 +946,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     description: "Pastel clouds drift apart to reveal a morning-lit invitation.",
     cover: "/templates/royal-celeste.jpg",
     opening: "clouds",
+    artwork: { backdrop: "/templates/royal-celeste.jpg" },
     nameFont: "display",
     theme: {
       paper: "#F5EFF4",

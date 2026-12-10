@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AmbientPlayer } from "@/lib/music";
 import { rsvpClosed } from "@/lib/options";
 import { musicFor } from "@/lib/templates";
-import type { InvitationContent, NameFont, SceneStyle, TemplateConfig } from "@/lib/types";
+import type { InvitationContent, NameFont, OpeningStyle, SceneStyle, TemplateConfig } from "@/lib/types";
 import { Countdown } from "./Countdown";
 import { EventList, VideoFrame } from "./EventsAndVideo";
 import { calendarLink, formatLongDate, formatTime } from "./format";
@@ -30,6 +30,8 @@ const NAME_FONT: Record<NameFont, string> = {
   italiana: "font-italiana",
   script: "font-script",
 };
+
+const REPLAYABLE: ReadonlySet<OpeningStyle> = new Set(["doors", "rose", "curtain", "bloom", "starlight", "clouds"]);
 
 const SCENES: Record<SceneStyle, (props: SceneProps) => React.ReactNode> = {
   chateau: ChateauScene,
@@ -134,7 +136,7 @@ export function InvitationExperience({
   }, []);
 
   function startMusic() {
-    if (!content.musicEnabled) return;
+    if (!content.musicEnabled || playing) return;
     playerRef.current ??= new AmbientPlayer();
     playerRef.current.start(music);
     setPlaying(true);
@@ -436,6 +438,21 @@ export function InvitationExperience({
           </motion.article>
         )}
       </AnimatePresence>
+
+      {opened && REPLAYABLE.has(template.opening) && (
+        <button
+          type="button"
+          onClick={() => setOpened(false)}
+          className={`${frame === "contained" ? "absolute" : "fixed"} bottom-[max(4.5rem,env(safe-area-inset-bottom))] left-4 z-50 h-11 rounded-full border px-4 font-sans text-[10px] uppercase tracking-[0.2em] shadow-lg backdrop-blur`}
+          style={{
+            background: "color-mix(in srgb, var(--paper) 85%, transparent)",
+            borderColor: "var(--line)",
+            color: "var(--ink)",
+          }}
+        >
+          Replay
+        </button>
+      )}
 
       {content.musicEnabled && opened && (
         <button
