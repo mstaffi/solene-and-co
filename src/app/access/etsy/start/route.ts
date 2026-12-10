@@ -8,12 +8,11 @@ function originFrom(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const setup = new URL("/access/etsy/setup", originFrom(request));
   const user = await getCurrentUser();
-  if (!user) return NextResponse.redirect(setup);
+  if (!user) return new Response("Not found", { status: 404 });
   const pair = newOauthPair();
   const url = await etsyConnectUrl(originFrom(request), pair.verifier, pair.state);
-  if (!url) return NextResponse.redirect(setup);
+  if (!url) return new Response("Not found", { status: 404 });
   const response = NextResponse.redirect(url);
   const secure = process.env.NODE_ENV === "production";
   response.cookies.set("etsy_oauth_state", pair.state, {
