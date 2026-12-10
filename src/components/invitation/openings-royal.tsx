@@ -109,49 +109,68 @@ function Couple({
   );
 }
 
-function SplitLeaf({
+/** Two clipped halves of one full-bleed photo — seamless when closed, no centre seam. */
+function SplitPanel({
   src,
   side,
   opened,
   reduced,
-  idle,
-  pos = "50%",
+  pos = "50% 50%",
+  openX = "32%",
+  openRotate = 86,
+  zoom = 1,
 }: {
   src: string;
   side: "left" | "right";
   opened: boolean;
   reduced: boolean;
-  idle: boolean;
   pos?: string;
+  openX?: string;
+  openRotate?: number;
+  zoom?: number;
 }) {
   return (
     <motion.div
-      className={`absolute inset-y-0 w-1/2 overflow-hidden ${side === "left" ? "left-0" : "right-0"}`}
+      className="absolute inset-0"
       style={{
         transformOrigin: `${side} center`,
         transformStyle: "preserve-3d",
-        boxShadow: side === "left" ? "14px 0 28px rgba(0,0,0,0.4)" : "-14px 0 28px rgba(0,0,0,0.4)",
+        clipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+        WebkitClipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
       }}
       animate={
-        reduced
-          ? { opacity: opened ? 0 : 1 }
-          : opened
-            ? { rotateY: side === "left" ? -108 : 108 }
-            : idle
-              ? { rotateY: [0, side === "left" ? -1.2 : 1.2, 0] }
-              : { rotateY: 0 }
-      }
-      transition={
         opened
-          ? { duration: 1.9, ease: CINEMA }
-          : { duration: 6.4, repeat: Infinity, ease: "easeInOut" }
+          ? reduced
+            ? { x: side === "left" ? "-55%" : "55%", opacity: 0.15 }
+            : {
+                x: side === "left" ? `-${openX}` : openX,
+                rotateY: side === "left" ? -openRotate : openRotate,
+              }
+          : { x: 0, rotateY: 0, opacity: 1 }
       }
+      transition={{ duration: reduced ? 0.55 : 1.95, ease: CINEMA }}
     >
       <Photo
         src={src}
-        className="absolute inset-y-0 h-full w-[200%] max-w-none object-cover"
-        pos={`${side === "left" ? "0%" : "100%"} ${pos}`}
-        style={{ [side]: 0 }}
+        className="absolute left-1/2 top-1/2 h-full w-full max-w-none object-cover"
+        pos={pos}
+        style={{
+          width: `${zoom * 100}%`,
+          height: `${zoom * 100}%`,
+          transform: "translate(-50%, -50%)",
+        }}
+      />
+      <motion.div
+        className={`pointer-events-none absolute inset-y-0 w-10 ${side === "left" ? "right-0" : "left-0"}`}
+        style={{
+          background:
+            side === "left"
+              ? "linear-gradient(90deg, transparent, rgba(0,0,0,0.45))"
+              : "linear-gradient(270deg, transparent, rgba(0,0,0,0.45))",
+        }}
+        initial={false}
+        animate={{ opacity: opened && !reduced ? 1 : 0 }}
+        transition={{ duration: 0.5 }}
       />
     </motion.div>
   );
@@ -285,10 +304,11 @@ export function RoseOpening({ theme, first, second, nameClass, className, onTap,
   );
 }
 
-/** Midnight velvet from the original photograph. Panels swing open like doors onto the spotlight bouquet. */
+/** Midnight velvet, full-bleed and seamless — curtains part onto a clear spotlight for the names. */
 export function CurtainOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
-  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3600);
+  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3800);
   const photo = artwork?.backdrop ?? COVERS.monarch;
+  const stagePos = "50% 42%";
 
   return (
     <button
@@ -296,46 +316,72 @@ export function CurtainOpening({ theme, first, second, nameClass, className, onT
       onClick={trigger}
       aria-label="Raise the curtain"
       className={`relative block w-full overflow-hidden ${className}`}
-      style={{ background: theme.stage }}
+      style={{ background: "#0a0b10" }}
     >
-      <Photo src={photo} className="absolute inset-0 h-full w-full object-cover" pos="50% 50%" />
+      {/* Revealed stage: tightly cropped bouquet — curtain fabric stays off the names */}
       <motion.div
-        className="absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 50% 46%, rgba(255,236,200,0.5) 0%, rgba(20,16,12,0.18) 42%, transparent 70%)" }}
-        animate={{ opacity: opened ? 0.9 : 0.12 }}
-        transition={{ duration: reduced ? 0.4 : 1.8, ease: CINEMA }}
+        className="absolute inset-0 overflow-hidden"
+        animate={opened && !reduced ? { scale: 1.08 } : { scale: 1 }}
+        transition={{ duration: 2.2, ease: CINEMA }}
+      >
+        <Photo
+          src={photo}
+          className="absolute left-1/2 top-1/2 max-w-none object-cover"
+          pos="50% 36%"
+          style={{ width: "165%", height: "165%", transform: "translate(-50%, -50%)" }}
+        />
+      </motion.div>
+      <motion.div
+        className="absolute inset-0 z-[2]"
+        style={{
+          background:
+            "radial-gradient(ellipse 62% 52% at 50% 40%, rgba(255,236,200,0.55) 0%, rgba(255,220,160,0.16) 40%, transparent 70%)",
+        }}
+        animate={{ opacity: opened ? 1 : 0 }}
+        transition={{ duration: reduced ? 0.4 : 1.6, ease: CINEMA }}
       />
 
-      <motion.div
-        className="absolute inset-0 z-[5] flex flex-col items-center justify-end px-6 pb-[16%] sm:justify-center sm:pb-0"
-        initial={false}
-        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 18 }}
-        transition={{ delay: opened ? (reduced ? 0.08 : 1.2) : 0, duration: 0.9, ease: CINEMA }}
-      >
-        <div className="@container w-full max-w-lg text-center">
-          <p className="mb-3 font-sans text-[9px] uppercase tracking-[0.46em]" style={{ color: theme.line }}>
-            An evening in velvet
-          </p>
-          <Couple first={first} second={second} nameClass={nameClass} color={theme.ink} gold={theme.line} />
-        </div>
-      </motion.div>
-
-      <div className="absolute inset-0 z-10" style={{ perspective: "1600px" }}>
+      <div className="absolute inset-0 z-10" style={{ perspective: "1800px" }}>
         {(["left", "right"] as const).map((side) => (
-          <SplitLeaf key={side} src={photo} side={side} opened={opened} reduced={reduced} idle={stage === "closed"} pos="50%" />
+          <SplitPanel
+            key={side}
+            src={photo}
+            side={side}
+            opened={opened}
+            reduced={reduced}
+            pos={stagePos}
+            openX="50%"
+            openRotate={32}
+          />
         ))}
       </div>
 
-      <div
-        className="absolute inset-x-0 top-0 z-20 h-12"
-        style={{ background: "linear-gradient(180deg, #05060a, transparent)", borderBottom: `1.5px solid ${theme.line}` }}
-      />
+      <motion.div
+        className="absolute inset-x-0 top-[46%] z-20 flex -translate-y-1/2 justify-center px-4"
+        initial={false}
+        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 16 }}
+        transition={{ delay: opened ? (reduced ? 0.05 : 0.9) : 0, duration: 0.85, ease: CINEMA }}
+      >
+        <div
+          className="@container w-full text-center"
+          style={{
+            maxWidth: "min(34vw, 11.5rem)",
+            textShadow: "0 2px 18px rgba(255,246,230,0.95), 0 1px 2px rgba(20,12,8,0.2)",
+          }}
+        >
+          <p className="mb-2 font-sans text-[8px] uppercase tracking-[0.42em]" style={{ color: theme.line }}>
+            An evening in velvet
+          </p>
+          <Couple first={first} second={second} nameClass={nameClass} color="#241E1A" gold={theme.line} stacked />
+        </div>
+      </motion.div>
+
       {stage === "closed" && (
-        <div className="absolute inset-x-0 bottom-[9%] z-20 flex justify-center">
-          <Prompt color={theme.stageInk} label="Tap to raise the curtain" />
+        <div className="absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center">
+          <Prompt color="#F2E7DC" label="Tap to raise the curtain" />
         </div>
       )}
-      <Wash open={opened} color={theme.paper} delay={reduced ? 0.15 : 2.65} />
+      <Wash open={opened} color={theme.paper} delay={reduced ? 0.15 : 2.85} />
     </button>
   );
 }
@@ -626,10 +672,11 @@ export function CloudsOpening({ theme, first, second, nameClass, className, onTa
   );
 }
 
-/** Oxblood lacquered doors from the original photograph, opening like Château onto candlelight. */
+/** Full-bleed oxblood doors — cropped so the doors fill the screen, then part onto candlelight. */
 export function ImperialOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
-  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3600);
+  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3800);
   const photo = artwork?.backdrop ?? COVERS.imperial;
+  const doorPos = "50% 48%";
 
   return (
     <button
@@ -637,51 +684,86 @@ export function ImperialOpening({ theme, first, second, nameClass, className, on
       onClick={trigger}
       aria-label="Open the doors"
       className={`relative block w-full overflow-hidden ${className}`}
-      style={{ background: theme.stage }}
+      style={{ background: "#140c0a" }}
     >
-      <Photo src={photo} className="absolute inset-0 h-full w-full scale-110 object-cover blur-[8px]" pos="50% 40%" />
-      <div className="absolute inset-0" style={{ background: `${theme.stage}d0` }} />
+      {/* Candlelight beyond the doors — not another copy of the closed doors */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 48% 62% at 50% 48%, #FFE7B8 0%, #F0C98A 28%, #C4894A 52%, #3a2014 78%, #140c0a 100%)",
+        }}
+      />
       <motion.div
         className="absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 50% 52%, rgba(241,222,170,0.55) 0%, rgba(185,138,94,0.12) 36%, transparent 70%)" }}
-        animate={{ opacity: opened ? 0.85 : 0.2 }}
-        transition={{ duration: reduced ? 0.4 : 1.8, ease: CINEMA }}
+        style={{
+          background:
+            "radial-gradient(ellipse 36% 52% at 50% 50%, rgba(255,236,200,0.95) 0%, rgba(255,210,140,0.35) 40%, transparent 70%)",
+        }}
+        animate={{ opacity: opened ? 1 : 0.35 }}
+        transition={{ duration: reduced ? 0.35 : 1.5, ease: CINEMA }}
       />
 
       <motion.div
-        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-4"
-        style={{ transformOrigin: "50% 55%" }}
-        animate={opened && !reduced ? { scale: 2.25, opacity: 0 } : stage === "pressing" ? { scale: 0.985, opacity: 1 } : { scale: 1, opacity: 1 }}
-        transition={opened ? { delay: 1.75, duration: 1.45, ease: [0.5, 0, 0.6, 1] } : { duration: 0.3 }}
+        className="absolute inset-0 z-10 overflow-hidden"
+        style={{ perspective: "1800px" }}
+        animate={stage === "pressing" ? { scale: 0.995 } : { scale: 1 }}
+        transition={{ duration: 0.28 }}
       >
-        <p className="font-sans text-[9px] uppercase tracking-[0.46em]" style={{ color: theme.line }}>
-          Le grand salon
-        </p>
-
-        <div className="relative h-[min(68%,560px)] w-auto max-w-[86%] overflow-hidden shadow-[0_40px_70px_-20px_rgba(20,8,10,0.65)]" style={{ aspectRatio: "3 / 4.15", perspective: "1500px" }}>
-          <Photo src={photo} className="absolute inset-0 h-full w-full object-cover" />
-          <motion.div
-            className="absolute inset-0"
-            style={{ background: "radial-gradient(ellipse at 50% 58%, rgba(255,236,200,0.9) 0%, rgba(241,222,170,0.25) 38%, transparent 70%)" }}
-            animate={{ opacity: opened ? 0.9 : 0 }}
-            transition={{ delay: 0.55, duration: 1.3 }}
+        {(["left", "right"] as const).map((side) => (
+          <SplitPanel
+            key={side}
+            src={photo}
+            side={side}
+            opened={opened}
+            reduced={reduced}
+            pos={doorPos}
+            openX="28%"
+            openRotate={72}
+            zoom={1.52}
           />
-          <motion.div
-            className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center"
-            initial={false}
-            animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 12 }}
-            transition={{ delay: opened ? (reduced ? 0.08 : 1.1) : 0, duration: 0.85, ease: CINEMA }}
-          >
-            <Couple first={first} second={second} nameClass={nameClass} color={theme.stageInk} gold={theme.line} />
-          </motion.div>
-          {(["left", "right"] as const).map((side) => (
-            <SplitLeaf key={side} src={photo} side={side} opened={opened} reduced={reduced} idle={stage === "closed"} pos="50%" />
-          ))}
-        </div>
-
-        <div className="h-4">{stage === "closed" && <Prompt color={theme.stageInk} label="Tap the doors" />}</div>
+        ))}
       </motion.div>
-      <Wash open={opened} color={theme.paper} delay={reduced ? 0.15 : 2.65} />
+
+      <div
+        className="pointer-events-none absolute inset-0 z-[15]"
+        style={{
+          background: "linear-gradient(180deg, rgba(12,8,6,0.22) 0%, transparent 10%, transparent 88%, rgba(12,8,6,0.35) 100%)",
+        }}
+      />
+
+      <motion.p
+        className="absolute inset-x-0 top-[max(0.85rem,env(safe-area-inset-top))] z-20 text-center font-sans text-[9px] uppercase tracking-[0.46em]"
+        style={{ color: theme.line, textShadow: "0 1px 14px rgba(10,6,4,0.8)" }}
+        animate={{ opacity: opened ? 0 : 0.95 }}
+        transition={{ duration: 0.45 }}
+      >
+        Le grand salon
+      </motion.p>
+
+      <motion.div
+        className="absolute inset-x-0 top-[48%] z-20 flex -translate-y-1/2 justify-center px-5"
+        initial={false}
+        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 14 }}
+        transition={{ delay: opened ? (reduced ? 0.05 : 0.95) : 0, duration: 0.9, ease: CINEMA }}
+      >
+        <div
+          className="@container w-full text-center"
+          style={{
+            maxWidth: "min(44vw, 15rem)",
+            textShadow: "0 1px 0 rgba(255,245,220,0.9), 0 2px 24px rgba(80,40,10,0.35)",
+          }}
+        >
+          <Couple first={first} second={second} nameClass={nameClass} color="#1A1208" gold="#7A4E20" stacked />
+        </div>
+      </motion.div>
+
+      {stage === "closed" && (
+        <div className="absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center">
+          <Prompt color="#F2E7DC" label="Tap the doors" />
+        </div>
+      )}
+      <Wash open={opened} color={theme.paper} delay={reduced ? 0.15 : 2.85} />
     </button>
   );
 }
