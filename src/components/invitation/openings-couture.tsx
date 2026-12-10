@@ -7,6 +7,8 @@ import { Bow, Drift, gingham, shade } from "./motion/ornaments";
 
 const CINEMA = [0.65, 0, 0.25, 1] as const;
 const DOORS = "/templates/royal-chateau-doors.jpg";
+/** Same doors with the bow and card lifted off, so the leaves can part without slicing them. */
+const DOOR_LEAVES = "/templates/royal-chateau-doors-open.jpg";
 
 function firstName(value: string) {
   return value.trim().split(/\s+/)[0] ?? value;
@@ -25,14 +27,18 @@ function Prompt({ color, label }: { color: string; label: string }) {
   );
 }
 
-function useCinema(onTap: () => void, onDone: () => void, duration = 3600) {
+function useCinema(onTap: () => void, onDone: () => void, duration = 3600, press = 380) {
   const reduced = Boolean(useReducedMotion());
   const [stage, setStage] = useState<"closed" | "pressing" | "open">("closed");
   function trigger() {
     if (stage !== "closed") return;
-    setStage("pressing");
     onTap();
-    window.setTimeout(() => setStage("open"), reduced ? 80 : 380);
+    if (!reduced && press <= 0) {
+      setStage("open");
+    } else {
+      setStage("pressing");
+      window.setTimeout(() => setStage("open"), reduced ? 40 : press);
+    }
     window.setTimeout(onDone, reduced ? 720 : duration);
   }
   return { stage, opened: stage === "open", trigger, reduced };
@@ -68,7 +74,7 @@ function Couple({
 
 /** Photographic cream limestone doors — full-bleed, then parting onto the château garden. */
 export function ChateauOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
-  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3800);
+  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3800, 0);
   const doors = DOORS;
   const beyond = artwork?.story ?? "/invitations/chateau-garden.jpg";
   const gold = theme.line;
@@ -85,8 +91,8 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       {/* Beyond the doors: garden atmosphere */}
       <motion.div
         className="absolute inset-0"
-        animate={opened && !reduced ? { scale: 1.08 } : { scale: 1 }}
-        transition={{ duration: 2.2, ease: CINEMA }}
+        animate={opened && !reduced ? { scale: 1.045 } : { scale: 1 }}
+        transition={{ duration: 2.6, ease: [0.22, 0.61, 0.36, 1] }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={beyond} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "50% 40%" }} />
@@ -98,6 +104,9 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
             "radial-gradient(ellipse 55% 60% at 50% 48%, rgba(255,236,200,0.45) 0%, rgba(240,210,160,0.12) 42%, rgba(20,16,12,0.35) 100%)",
         }}
       />
+
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={DOOR_LEAVES} alt="" className="pointer-events-none absolute h-px w-px opacity-0" />
 
       {/* Flat until the tap — a 3D layer blurs the still on phones. */}
       {!opened && (
@@ -111,10 +120,11 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       )}
 
       {opened && (
-        <div className="absolute inset-0 z-10 overflow-hidden" style={{ perspective: "2200px" }}>
+        <div className="absolute inset-0 z-10 overflow-hidden" style={{ perspective: "1800px" }}>
           {(["left", "right"] as const).map((side) => (
             <motion.div
               key={side}
+              data-door={side}
               className="absolute inset-0"
               style={{
                 transformOrigin: `${side} center`,
@@ -127,25 +137,39 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
               animate={
                 reduced
                   ? { x: side === "left" ? "-52%" : "52%", rotateY: 0, opacity: 0 }
-                  : { rotateY: side === "left" ? -72 : 72 }
+                  : { rotateY: side === "left" ? [0, -58, -74] : [0, 58, 74] }
               }
-              transition={{ duration: reduced ? 0.45 : 2.35, ease: [0.45, 0.05, 0.2, 1] }}
+              transition={
+                reduced
+                  ? { duration: 0.45 }
+                  : {
+                      duration: 1.65,
+                      times: [0, 0.22, 1],
+                      ease: [
+                        [0.16, 0.8, 0.24, 1],
+                        [0.22, 0.4, 0.2, 1],
+                      ],
+                    }
+              }
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={doors}
+                src={DOOR_LEAVES}
                 alt=""
                 className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
                 style={{ objectPosition: doorPos }}
               />
-              <div
+              <motion.div
                 aria-hidden
-                className={`pointer-events-none absolute inset-y-0 w-16 ${side === "left" ? "right-0" : "left-0"}`}
+                className={`pointer-events-none absolute inset-y-0 w-12 ${side === "left" ? "right-0" : "left-0"}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: reduced ? 0 : 1 }}
+                transition={{ delay: 0.22, duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
                 style={{
                   background:
                     side === "left"
-                      ? "linear-gradient(90deg, transparent, rgba(40,28,16,0.28))"
-                      : "linear-gradient(270deg, transparent, rgba(40,28,16,0.28))",
+                      ? "linear-gradient(90deg, transparent, rgba(40,28,16,0.22))"
+                      : "linear-gradient(270deg, transparent, rgba(40,28,16,0.22))",
                 }}
               />
             </motion.div>
@@ -186,11 +210,13 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         </div>
       </motion.div>
 
-      {stage === "closed" && (
-        <div className="absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center">
-          <Prompt color="#F7F0E4" label="Tap the doors to open" />
-        </div>
-      )}
+      <motion.div
+        className="absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center"
+        animate={{ opacity: stage === "closed" ? 1 : 0 }}
+        transition={{ duration: 0.25 }}
+      >
+        <Prompt color="#F7F0E4" label="Tap the doors to open" />
+      </motion.div>
 
       <motion.div
         className="pointer-events-none absolute inset-0 z-40"
