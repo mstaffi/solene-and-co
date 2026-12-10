@@ -72,9 +72,7 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
   const doors = DOORS;
   const beyond = artwork?.story ?? "/invitations/chateau-garden.jpg";
   const gold = theme.line;
-  // The still is already a close portrait of the doors, bow, and card.
-  const doorPos = "50% 46%";
-  const doorZoom = "104%";
+  const doorPos = "50% 48%";
 
   return (
     <button
@@ -101,61 +99,67 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         }}
       />
 
-      <motion.div
-        className="absolute inset-0 z-10 overflow-hidden"
-        style={{ perspective: "1800px" }}
-        animate={stage === "pressing" ? { scale: 0.994 } : { scale: 1 }}
-        transition={{ duration: 0.28 }}
-      >
-        {(["left", "right"] as const).map((side) => (
-          <motion.div
-            key={side}
-            className="absolute inset-0"
-            style={{
-              transformOrigin: `${side} center`,
-              transformStyle: "preserve-3d",
-              clipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
-              WebkitClipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
-            }}
-            animate={
-              opened
-                ? reduced
-                  ? { x: side === "left" ? "-55%" : "55%", opacity: 0.12 }
-                  : {
-                      x: side === "left" ? "-28%" : "28%",
-                      rotateY: side === "left" ? -72 : 72,
-                    }
-                : { x: 0, rotateY: 0, opacity: 1 }
-            }
-            transition={{ duration: reduced ? 0.5 : 1.95, ease: CINEMA }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={doors}
-              alt=""
-              className="pointer-events-none absolute left-1/2 top-1/2 max-w-none select-none object-cover"
-              style={{
-                width: doorZoom,
-                height: doorZoom,
-                transform: "translate(-50%, -50%)",
-                objectPosition: doorPos,
-              }}
-            />
+      {/* Flat until the tap — a 3D layer blurs the still on phones. */}
+      {!opened && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={doors}
+          alt=""
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none object-cover"
+          style={{ objectPosition: doorPos }}
+        />
+      )}
+
+      {opened && (
+        <div className="absolute inset-0 z-10 overflow-hidden" style={{ perspective: "1200px" }}>
+          {(["left", "right"] as const).map((side) => (
             <motion.div
-              className={`pointer-events-none absolute inset-y-0 w-10 ${side === "left" ? "right-0" : "left-0"}`}
-              style={{
-                background:
-                  side === "left"
-                    ? "linear-gradient(90deg, transparent, rgba(40,28,12,0.4))"
-                    : "linear-gradient(270deg, transparent, rgba(40,28,12,0.4))",
-              }}
-              initial={false}
-              animate={{ opacity: opened && !reduced ? 1 : 0 }}
-              transition={{ duration: 0.5 }}
-            />
-          </motion.div>
-        ))}
-      </motion.div>
+              key={side}
+              className="absolute inset-0"
+              style={{ transformOrigin: `${side} center`, transformStyle: "preserve-3d" }}
+              initial={{ x: 0, rotateY: 0 }}
+              animate={
+                reduced
+                  ? { x: side === "left" ? "-55%" : "55%", opacity: 0.12 }
+                  : { x: side === "left" ? "-22%" : "22%", rotateY: side === "left" ? -78 : 78 }
+              }
+              transition={{ duration: reduced ? 0.5 : 1.95, ease: CINEMA }}
+            >
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{
+                  clipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+                  WebkitClipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={doors}
+                  alt=""
+                  className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+                  style={{ objectPosition: doorPos }}
+                />
+              </div>
+              {!reduced && (
+                <div
+                  aria-hidden
+                  className={`absolute top-0 h-full w-4 ${side === "left" ? "right-0" : "left-0"}`}
+                  style={{
+                    transformOrigin: side === "left" ? "right center" : "left center",
+                    transform: side === "left" ? "rotateY(90deg)" : "rotateY(-90deg)",
+                    background:
+                      side === "left"
+                        ? "linear-gradient(90deg, #8d7b62, #f4ead8 55%, #c9b89a)"
+                        : "linear-gradient(270deg, #8d7b62, #f4ead8 55%, #c9b89a)",
+                  }}
+                />
+              )}
+            </motion.div>
+          ))}
+        </div>
+      )}
 
       <div
         className="pointer-events-none absolute inset-0 z-[12]"
