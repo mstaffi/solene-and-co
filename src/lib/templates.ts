@@ -68,7 +68,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     moments: ["grand-entrance", "fairytale", "black-tie", "floral-romance"],
     customBackground: true,
     name: "Royal Château",
-    description: "Break the wax seal, the carved doors swing open, and a painted château unfolds in chapters.",
+    description: "Untie the satin bow, the brass handle turns, and carved doors swing open onto a painted château.",
     badge: "New",
     cover: PHOTOS.chateau,
     opening: "chateau",
