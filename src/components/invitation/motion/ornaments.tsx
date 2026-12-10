@@ -205,6 +205,111 @@ export function WaxSeal({
   );
 }
 
+/** Horizontal brass lever handle with a satin bow — reads clearly as a luxury door handle. */
+export function DoorHandleWithBow({
+  gold = "#B8914E",
+  ribbon = "#E8C9B4",
+  pressing = false,
+  released = false,
+  className,
+}: {
+  gold?: string;
+  ribbon?: string;
+  pressing?: boolean;
+  released?: boolean;
+  className?: string;
+}) {
+  const id = useSvgId("handle");
+  const reduced = useReducedMotion();
+
+  return (
+    <motion.div
+      className={`relative ${className ?? ""}`}
+      animate={
+        pressing
+          ? { scale: 0.96, rotate: -8 }
+          : released
+            ? { scale: 0.9, opacity: 0, rotate: -18, y: 10 }
+            : { scale: 1, rotate: 0 }
+      }
+      transition={{ duration: pressing ? 0.3 : 0.55, ease: [0.65, 0, 0.25, 1] }}
+    >
+      <svg viewBox="0 0 220 120" className="h-full w-full drop-shadow-[0_14px_18px_rgba(40,25,8,0.45)]" aria-hidden overflow="visible">
+        <defs>
+          <linearGradient id={`${id}brass`} x1="0" y1="0" x2="1" y2="0.35">
+            <stop offset="0" stopColor="#FFF0C4" />
+            <stop offset="0.2" stopColor={shade(gold, 0.4)} />
+            <stop offset="0.45" stopColor={gold} />
+            <stop offset="0.7" stopColor={shade(gold, -0.2)} />
+            <stop offset="1" stopColor={shade(gold, 0.15)} />
+          </linearGradient>
+          <linearGradient id={`${id}plate`} x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0" stopColor="#F6E6B4" />
+            <stop offset="0.55" stopColor={shade(gold, -0.05)} />
+            <stop offset="1" stopColor={shade(gold, -0.35)} />
+          </linearGradient>
+          <radialGradient id={`${id}rose`} cx="0.35" cy="0.3" r="0.75">
+            <stop offset="0" stopColor="#FFF6D8" />
+            <stop offset="0.55" stopColor={shade(gold, 0.1)} />
+            <stop offset="1" stopColor={shade(gold, -0.38)} />
+          </radialGradient>
+        </defs>
+
+        {/* Round escutcheon */}
+        <circle cx="110" cy="60" r="22" fill={`url(#${id}plate)`} />
+        <circle cx="110" cy="60" r="22" fill="none" stroke="#F8EDCE" strokeWidth="1.3" />
+        <circle cx="110" cy="60" r="16.5" fill="none" stroke={shade(gold, -0.28)} strokeOpacity="0.45" strokeWidth="0.9" />
+        <circle cx="110" cy="60" r="11" fill={`url(#${id}rose)`} />
+        <circle cx="110" cy="60" r="11" fill="none" stroke="#F8EDCE" strokeWidth="0.8" />
+        <circle cx="106.5" cy="56.5" r="2.6" fill="#FFF8E8" opacity="0.65" />
+
+        {/* Lever arm */}
+        <motion.g
+          style={{ transformOrigin: "110px 60px" }}
+          animate={
+            released
+              ? { rotate: -28 }
+              : pressing
+                ? { rotate: -14 }
+                : reduced
+                  ? { rotate: 0 }
+                  : { rotate: [0, -2.5, 0, 1.8, 0] }
+          }
+          transition={
+            released || pressing
+              ? { duration: 0.5, ease: [0.65, 0, 0.25, 1] }
+              : { duration: 5, repeat: Infinity, ease: "easeInOut" }
+          }
+        >
+          {/* Left arm */}
+          <path
+            d="M110 52 C 88 48, 62 46, 42 52 C 34 54, 30 58, 32 64 C 34 70, 42 72, 52 70 C 72 66, 92 64, 110 68 Z"
+            fill={`url(#${id}brass)`}
+          />
+          {/* Right arm */}
+          <path
+            d="M110 52 C 132 48, 158 46, 178 52 C 186 54, 190 58, 188 64 C 186 70, 178 72, 168 70 C 148 66, 128 64, 110 68 Z"
+            fill={`url(#${id}brass)`}
+          />
+          {/* Top highlight */}
+          <path d="M48 56 C 78 50, 142 50, 172 56" fill="none" stroke="#FFF8E8" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+          {/* Ornate tips */}
+          <circle cx="36" cy="60" r="7.5" fill={`url(#${id}rose)`} />
+          <circle cx="36" cy="60" r="7.5" fill="none" stroke="#F8EDCE" strokeWidth="0.9" />
+          <circle cx="184" cy="60" r="7.5" fill={`url(#${id}rose)`} />
+          <circle cx="184" cy="60" r="7.5" fill="none" stroke="#F8EDCE" strokeWidth="0.9" />
+          <circle cx="34" cy="58" r="1.8" fill="#FFF8E8" opacity="0.55" />
+          <circle cx="182" cy="58" r="1.8" fill="#FFF8E8" opacity="0.55" />
+        </motion.g>
+      </svg>
+
+      <div className="pointer-events-none absolute left-1/2 top-[-28%] w-[70%] -translate-x-1/2">
+        <Bow color={ribbon} untied={released || pressing} sway={!pressing && !released} className="h-auto w-full" />
+      </div>
+    </motion.div>
+  );
+}
+
 /** A symmetrical gold flourish that draws itself in. */
 export function Flourish({ color, className, delay = 0 }: { color: string; className?: string; delay?: number }) {
   const half = "M106 12 C 118 12, 124 3, 135 5 C 145 7, 144 19, 135 18 C 128 17, 129 10, 135 10.5 M141 12 C 158 12, 172 12, 196 12";

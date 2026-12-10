@@ -3,16 +3,12 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { OpeningProps } from "./openings";
-import { Bow, Drift, WaxSeal, gingham, shade } from "./motion/ornaments";
+import { Bow, DoorHandleWithBow, Drift, gingham, shade } from "./motion/ornaments";
 
 const CINEMA = [0.65, 0, 0.25, 1] as const;
 
 function firstName(value: string) {
   return value.trim().split(/\s+/)[0] ?? value;
-}
-
-function initials(first: string, second: string) {
-  return `${first.trim()[0] ?? ""}${second.trim()[0] ?? ""}`.toUpperCase();
 }
 
 function Prompt({ color, label }: { color: string; label: string }) {
@@ -47,7 +43,7 @@ function Rosette({ color }: { color: string }) {
   );
 }
 
-function Door({ side, gold }: { side: "left" | "right"; gold: string }) {
+function Door({ side, gold, showLatch = false }: { side: "left" | "right"; gold: string; showLatch?: boolean }) {
   const inner = side === "left" ? "-12px" : "12px";
   const moulding: React.CSSProperties = {
     border: `1.5px solid ${gold}`,
@@ -69,35 +65,37 @@ function Door({ side, gold }: { side: "left" | "right"; gold: string }) {
       <div className="absolute inset-x-[15%] top-[61%] bottom-[7%]" style={moulding}>
         <div className="absolute inset-[22%] border" style={{ borderColor: `${gold}66` }} />
       </div>
-      <div
-        className={`absolute top-[47%] h-[13%] w-[5px] rounded-full ${side === "left" ? "right-[9%]" : "left-[9%]"}`}
-        style={{ background: GOLD_BAR, boxShadow: "0 2px 4px rgba(60,40,10,0.35)" }}
-      />
+      {showLatch && (
+        <div
+          className={`absolute top-[47%] h-[13%] w-[5px] rounded-full ${side === "left" ? "right-[9%]" : "left-[9%]"}`}
+          style={{ background: GOLD_BAR, boxShadow: "0 2px 4px rgba(60,40,10,0.35)" }}
+        />
+      )}
     </div>
   );
 }
 
-/** Grand limestone arch, carved double doors and a wax seal across the seam. */
+/** Grand limestone arch, carved double doors, and a brass handle tied with a satin bow. */
 export function ChateauOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
   const [stage, setStage] = useStages<"closed" | "pressing" | "open">("closed");
   const gold = theme.line;
-  const monogram = initials(first, second);
 
   function open() {
     if (stage !== "closed") return;
     setStage("pressing");
     onTap();
-    window.setTimeout(() => setStage("open"), 360);
-    window.setTimeout(onDone, 3400);
+    window.setTimeout(() => setStage("open"), 520);
+    window.setTimeout(onDone, 3600);
   }
 
   const opened = stage === "open";
+  const pressing = stage === "pressing";
 
   return (
     <button
       type="button"
       onClick={open}
-      aria-label="Break the wax seal and open the doors"
+      aria-label="Untie the bow and open the doors"
       className={`relative block w-full overflow-hidden ${className}`}
       style={{ background: theme.stage }}
     >
@@ -168,31 +166,25 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
                 transition={{ duration: 1.9, ease: CINEMA }}
               >
                 <Door side={side} gold={gold} />
-                {opened && (
-                  <motion.div
-                    className={`absolute top-[52%] h-[84px] w-[84px] -translate-y-1/2 ${side === "left" ? "-right-[42px]" : "-left-[42px]"}`}
-                    initial={{ scale: 0.9 }}
-                    animate={{ scale: 1, rotate: side === "left" ? -9 : 9, x: side === "left" ? -6 : 6 }}
-                    transition={{ duration: 0.35 }}
-                  >
-                    <WaxSeal color={theme.accent} initials={monogram} half={side} className="h-full w-full drop-shadow-[0_6px_8px_rgba(60,20,20,0.35)]" />
-                  </motion.div>
-                )}
               </motion.div>
             ))}
-            {!opened && (
-              <motion.div
-                className="absolute left-1/2 top-[52%] z-10 -ml-[42px] -mt-[42px] h-[84px] w-[84px]"
-                animate={stage === "pressing" ? { scale: 0.9 } : { scale: [1, 1.04, 1] }}
-                transition={stage === "pressing" ? { duration: 0.3 } : { duration: 2.6, repeat: Infinity }}
-              >
-                <WaxSeal color={theme.accent} initials={monogram} className="h-full w-full drop-shadow-[0_6px_8px_rgba(60,20,20,0.35)]" />
-              </motion.div>
-            )}
+            <motion.div
+              className="absolute left-1/2 top-[52%] z-10 h-[96px] w-[168px] -translate-x-1/2 -translate-y-1/2"
+              animate={opened ? { opacity: 0, scale: 0.85 } : { opacity: 1, scale: 1 }}
+              transition={{ duration: opened ? 0.45 : 0.3 }}
+            >
+              <DoorHandleWithBow
+                gold={gold}
+                ribbon="#E7C4B0"
+                pressing={pressing}
+                released={opened}
+                className="h-full w-full"
+              />
+            </motion.div>
           </div>
         </div>
 
-        <div className="h-4">{stage === "closed" && <Prompt color={theme.stageInk} label="Tap the seal to open" />}</div>
+        <div className="h-4">{stage === "closed" && <Prompt color={theme.stageInk} label="Tap the handle to open" />}</div>
       </motion.div>
 
       <motion.div
