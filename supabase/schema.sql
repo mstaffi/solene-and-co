@@ -97,10 +97,13 @@ alter table public.guests enable row level security;
 -- One row: the shop's Etsy API tokens, written when the shop connects.
 create table if not exists public.etsy_auth (
   id integer primary key default 1 check (id = 1),
-  shop_id text not null,
-  refresh_token text not null,
+  shop_id text,
+  refresh_token text,
   access_token text,
   access_expires_at timestamptz,
+  keystring text,
+  shared_secret text,
+  listings text,
   updated_at timestamptz not null default now()
 );
 alter table public.etsy_auth enable row level security;
