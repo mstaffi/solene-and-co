@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #f2e7dc;
+  --color-cream-deep: #eadbcb;
+  --color-ivory: #fbf6f1;
+  --color-rose: #d9a0b2;
+  --color-rose-deep: #a85e78;
+  --color-lavender: #cdbfd8;
+  --color-terracotta: #df9873;
+  --color-terracotta-deep: #b5653e;
+  --color-charcoal: #2b2628;
+  --color-stone: #75676a;
+  --color-line: #dcc9b8;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-outfit), "Avenir Next", sans-serif;
+  --font-italiana: var(--font-italiana-face), Didot, serif;
+  --font-script: var(--font-pinyon), cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-charcoal);
+  font-family: var(--font-outfit), "Avenir Next", sans-serif;
+}
+
+.font-display {
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+::selection {
+  background: var(--color-rose);
+  color: var(--color-charcoal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
