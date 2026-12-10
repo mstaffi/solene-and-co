@@ -60,15 +60,6 @@ export async function etsyProducts(): Promise<EtsyProduct[]> {
   return parseEtsyListings(row?.listings ?? undefined);
 }
 
-export async function etsyStorageReady() {
-  try {
-    const result = await db().from("etsy_auth").select("keystring").limit(1);
-    return !result.error;
-  } catch {
-    return false;
-  }
-}
-
 export async function etsyStatus() {
   const [creds, products, row] = await Promise.all([etsyCredentials(), etsyProducts(), readAuth()]);
   return {
@@ -76,27 +67,6 @@ export async function etsyStatus() {
     connected: Boolean(row?.refresh_token && row.shop_id),
     products,
   };
-}
-
-export async function saveEtsyAppKeys(keystring: string, secret: string) {
-  try {
-    const saved = await db()
-      .from("etsy_auth")
-      .upsert(
-        {
-          id: 1,
-          keystring,
-          shared_secret: secret,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "id" },
-      )
-      .select("id")
-      .maybeSingle();
-    return !saved.error;
-  } catch {
-    return false;
-  }
 }
 
 export async function saveEtsyListing(listingId: string) {

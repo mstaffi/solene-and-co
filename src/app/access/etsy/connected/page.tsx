@@ -43,19 +43,12 @@ async function Connected() {
           <ListingForm />
         </>
       ) : (
-        <p className="mt-4 font-serif text-xl text-stone">
-          Finish the connection from the setup page, while you are signed into the Etsy shop.
-        </p>
+        <p className="mt-4 font-serif text-xl text-stone">The shop connection is unfinished.</p>
       )}
-      <div className="mt-8 flex flex-col items-center gap-4">
+      <div className="mt-8">
         <Link href="/access" className="font-sans text-[11px] uppercase tracking-[0.22em] underline underline-offset-4">
           Open the buyer page
         </Link>
-        {!status.connected && (
-          <Link href="/access/etsy/setup" className="font-sans text-[11px] uppercase tracking-[0.22em] underline underline-offset-4">
-            Connect the shop
-          </Link>
-        )}
       </div>
     </>
   );
