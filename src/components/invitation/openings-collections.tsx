@@ -72,7 +72,7 @@ export function EditorialOpening({ theme, first, second, nameClass, className, o
       </div>
       <div className="absolute inset-x-[6%] bottom-[5%] flex items-baseline justify-between border-t pt-2 font-sans text-[9px] uppercase tracking-[0.32em]" style={{ borderColor: theme.stageInk }}>
         <span style={{ color: theme.accent }}>{opened ? "" : "Tap to open"}</span>
-        <span>Solène &amp; Co.</span>
+        <span>Solène Digital Studio</span>
       </div>
 
       <motion.p

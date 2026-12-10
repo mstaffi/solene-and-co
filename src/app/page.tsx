@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter } from "@/components/storefront/SiteFooter";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
+import { BRAND_NAME, BRAND_WORDMARK } from "@/lib/brand";
 import { TEMPLATE_LIST } from "@/lib/templates";
 
 const featured = TEMPLATE_LIST.filter((template) => template.collection === "royal").slice(0, 3);
@@ -14,10 +15,11 @@ export default function Home() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div>
             <Image
-              src="/brand/wordmark.png"
-              alt="Solène & Co., Creative Digital Studio"
+              src={BRAND_WORDMARK}
+              alt={BRAND_NAME}
               width={900}
-              height={210}
+              height={392}
+              unoptimized
               preload
               loading="eager"
               className="h-auto w-full max-w-md"

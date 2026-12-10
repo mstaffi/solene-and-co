@@ -7,7 +7,7 @@ import { getOwnedInvitation } from "@/lib/invitations";
 import { getTemplate } from "@/lib/templates";
 
 export const metadata: Metadata = {
-  title: "Preview · Solène & Co.",
+  title: "Preview · Solène Digital Studio",
   robots: { index: false },
 };
 

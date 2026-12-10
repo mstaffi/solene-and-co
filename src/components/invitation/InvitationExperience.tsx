@@ -421,7 +421,7 @@ export function InvitationExperience({
                   {[content.couple.first, content.couple.second].filter(Boolean).map((name) => name.split(" ")[0]).join(" & ")}
                 </p>
                 <p className="mt-3 font-sans text-[9px] uppercase tracking-[0.3em] text-[var(--muted)]">
-                  An invitation by Solène &amp; Co.
+                  An invitation by Solène Digital Studio
                 </p>
                 {mode === "demo" && (
                   <div className="mt-8 flex flex-wrap justify-center gap-3">

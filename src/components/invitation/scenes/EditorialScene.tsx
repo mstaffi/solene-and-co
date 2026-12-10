@@ -305,7 +305,7 @@ export function EditorialScene({ template, content, theme, mode, slug, nameClass
           <p className={`${nameClass} text-[min(12cqw,5rem)] uppercase leading-none tracking-[-0.02em]`}>{firstNames(content)}</p>
           <div className="mt-4 flex justify-between font-sans text-[9px] uppercase tracking-[0.3em] text-[var(--muted)]">
             <span>{numeric}</span>
-            <span>An invitation by Solène &amp; Co.</span>
+            <span>An invitation by Solène Digital Studio</span>
           </div>
           {mode === "demo" && <DemoActions template={template} />}
         </footer>

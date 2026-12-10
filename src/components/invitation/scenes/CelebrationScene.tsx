@@ -318,7 +318,7 @@ export function CelebrationScene({ template, content, theme, mode, slug, nameCla
         <footer className="px-6 pb-20 pt-6 text-center">
           <Bunting colors={JEWELS.map((jewel) => jewel.bg)} />
           <p className={`${nameClass} mt-6 text-4xl`} style={{ color: theme.accent }}>{firstNames(content)}</p>
-          <p className="mt-3 font-sans text-[9px] uppercase tracking-[0.3em] text-[var(--muted)]">An invitation by Solène &amp; Co.</p>
+          <p className="mt-3 font-sans text-[9px] uppercase tracking-[0.3em] text-[var(--muted)]">An invitation by Solène Digital Studio</p>
           {mode === "demo" && <DemoActions template={template} />}
         </footer>
       </div>

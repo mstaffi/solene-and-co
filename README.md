@@ -1,4 +1,4 @@
-# Solène & Co.
+# Solène Digital Studio
 
 Digital invitation marketplace: a template gallery with live demos, an account-based creation flow, checkout, published invitations with RSVP, and a host guest list.
 

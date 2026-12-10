@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Account settings · Solène & Co.",
+  title: "Account settings · Solène Digital Studio",
   robots: { index: false },
 };
 
