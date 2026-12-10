@@ -111,51 +111,43 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       )}
 
       {opened && (
-        <div className="absolute inset-0 z-10 overflow-hidden" style={{ perspective: "1200px" }}>
+        <div className="absolute inset-0 z-10 overflow-hidden" style={{ perspective: "2200px" }}>
           {(["left", "right"] as const).map((side) => (
             <motion.div
               key={side}
               className="absolute inset-0"
-              style={{ transformOrigin: `${side} center`, transformStyle: "preserve-3d" }}
-              initial={{ x: 0, rotateY: 0 }}
+              style={{
+                transformOrigin: `${side} center`,
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+                clipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+                WebkitClipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+              }}
+              initial={{ rotateY: 0 }}
               animate={
                 reduced
-                  ? { x: side === "left" ? "-55%" : "55%", opacity: 0.12 }
-                  : { x: side === "left" ? "-22%" : "22%", rotateY: side === "left" ? -78 : 78 }
+                  ? { x: side === "left" ? "-52%" : "52%", rotateY: 0, opacity: 0 }
+                  : { rotateY: side === "left" ? -72 : 72 }
               }
-              transition={{ duration: reduced ? 0.5 : 1.95, ease: CINEMA }}
+              transition={{ duration: reduced ? 0.45 : 2.35, ease: [0.45, 0.05, 0.2, 1] }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={doors}
+                alt=""
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+                style={{ objectPosition: doorPos }}
+              />
               <div
-                className="absolute inset-0 overflow-hidden"
+                aria-hidden
+                className={`pointer-events-none absolute inset-y-0 w-16 ${side === "left" ? "right-0" : "left-0"}`}
                 style={{
-                  clipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
-                  WebkitClipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
+                  background:
+                    side === "left"
+                      ? "linear-gradient(90deg, transparent, rgba(40,28,16,0.28))"
+                      : "linear-gradient(270deg, transparent, rgba(40,28,16,0.28))",
                 }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={doors}
-                  alt=""
-                  className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
-                  style={{ objectPosition: doorPos }}
-                />
-              </div>
-              {!reduced && (
-                <div
-                  aria-hidden
-                  className={`absolute top-0 h-full w-4 ${side === "left" ? "right-0" : "left-0"}`}
-                  style={{
-                    transformOrigin: side === "left" ? "right center" : "left center",
-                    transform: side === "left" ? "rotateY(90deg)" : "rotateY(-90deg)",
-                    background:
-                      side === "left"
-                        ? "linear-gradient(90deg, #8d7b62, #f4ead8 55%, #c9b89a)"
-                        : "linear-gradient(270deg, #8d7b62, #f4ead8 55%, #c9b89a)",
-                  }}
-                />
-              )}
+              />
             </motion.div>
           ))}
         </div>
@@ -205,7 +197,7 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         style={{ background: theme.paper }}
         initial={{ opacity: 0 }}
         animate={{ opacity: opened ? 1 : 0 }}
-        transition={{ delay: opened ? (reduced ? 0.15 : 2.75) : 0, duration: 0.85, ease: CINEMA }}
+        transition={{ delay: opened ? (reduced ? 0.15 : 2.15) : 0, duration: 1.15, ease: [0.45, 0.05, 0.2, 1] }}
       />
     </button>
   );
