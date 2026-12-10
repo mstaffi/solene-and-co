@@ -69,7 +69,7 @@ function Couple({
 /** Photographic cream limestone doors — full-bleed, then parting onto the château garden. */
 export function ChateauOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
   const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3800);
-  const doors = artwork?.backdrop ?? DOORS;
+  const doors = DOORS;
   const beyond = artwork?.story ?? "/invitations/chateau-garden.jpg";
   const gold = theme.line;
   // Tight crop on the door leaves / handle line — less ornate arch, more wood & brass.

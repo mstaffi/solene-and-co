@@ -12,7 +12,6 @@ const PHOTOS = {
   nocturne: "/invitations/nocturne-hero.jpg",
   jardin: "/invitations/jardin-hero.jpg",
   chateau: "/invitations/chateau-scene.jpg",
-  chateauDoors: "/templates/royal-chateau-doors.jpg",
   chateauGarden: "/invitations/chateau-garden.jpg",
   coquette: "/invitations/coquette-cover.jpg",
   cake: "/invitations/coquette-cake.jpg",
@@ -74,7 +73,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     cover: PHOTOS.chateau,
     opening: "chateau",
     scene: "chateau",
-    artwork: { backdrop: PHOTOS.chateauDoors, story: PHOTOS.chateauGarden },
+    artwork: { backdrop: PHOTOS.chateau, story: PHOTOS.chateauGarden },
     nameFont: "script",
     theme: {
       paper: "#FBF7F0",
