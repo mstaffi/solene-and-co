@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { getCurrentUser } from "@/lib/auth";
 import { getOwnedInvitation } from "@/lib/invitations";
 import { displayNames } from "@/lib/options";
+import { paypalEnabled } from "@/lib/paypal";
 import { stripeEnabled } from "@/lib/stripe";
 import { PLANS, getTemplate } from "@/lib/templates";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -28,6 +29,7 @@ export default function CheckoutPage({ params, searchParams }: PageProps<"/check
 const NOTICES: Record<string, string> = {
   canceled: "Payment was cancelled. You have not been charged. Choose a plan whenever you are ready.",
   stripe: "We could not reach our payment provider. You have not been charged. Please try again in a moment.",
+  paypal: "We could not reach PayPal. You have not been charged. Please try again in a moment.",
   unavailable: "Online payments are not available yet. Please contact Solène Digital Studio to complete your order.",
 };
 
@@ -104,11 +106,20 @@ async function Checkout({ params, searchParams }: PageProps<"/checkout/[id]">) {
               </span>
             </label>
           ))}
-          <p className="font-serif text-stone">
-            Prices are in Canadian dollars. You will review the total on Stripe&apos;s secure page before paying, and
-            you can publish as soon as payment is confirmed.
-          </p>
-          {stripeEnabled() ? (
+          {paypalEnabled() ? (
+            <p className="font-serif text-stone">
+              Prices are in Canadian dollars. You will review the total on PayPal before paying, and you can publish
+              as soon as payment is confirmed.
+            </p>
+          ) : stripeEnabled() ? (
+            <p className="font-serif text-stone">
+              Prices are in Canadian dollars. You will review the total on Stripe&apos;s secure page before paying, and
+              you can publish as soon as payment is confirmed.
+            </p>
+          ) : null}
+          {paypalEnabled() ? (
+            <SubmitButton pending="Opening PayPal…">Pay with PayPal</SubmitButton>
+          ) : stripeEnabled() ? (
             <SubmitButton pending="Opening secure checkout…">Pay securely with Stripe</SubmitButton>
           ) : (
             <p className="border border-dashed border-terracotta-deep bg-terracotta/10 px-4 py-3 font-sans text-sm text-terracotta-deep">

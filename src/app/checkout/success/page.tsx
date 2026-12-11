@@ -88,7 +88,7 @@ async function Result({ searchParams }: Pick<PageProps<"/checkout/success">, "se
       <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-line border-t-charcoal" aria-hidden />
       <h1 className="mt-6 font-display text-4xl">Confirming your payment…</h1>
       <p className="mt-4 font-serif text-lg text-stone">
-        We unlock your invitation as soon as Stripe confirms the payment. This usually takes a few seconds.
+        We unlock your invitation as soon as PayPal confirms the payment. This usually takes a few seconds.
       </p>
       <AutoRefresh
         fallback={
