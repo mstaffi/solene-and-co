@@ -216,7 +216,7 @@ export type Order = {
   amountCents: number;
   currency: string;
   status: "pending" | "paid" | "failed" | "expired";
-  provider: "stripe" | "etsy" | "test";
+  provider: "stripe" | "paypal" | "etsy" | "test";
   stripeSessionId?: string;
   etsyReceiptId?: string;
   createdAt: string;

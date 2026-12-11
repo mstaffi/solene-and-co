@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Payments
 
-Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout runs in a clearly labelled test mode that publishes without charging. Optionally set `NEXT_PUBLIC_SITE_URL` for Stripe return URLs.
+Set `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` to take payment with PayPal in Canadian dollars. Set `PAYPAL_ENV=sandbox` for test payments, and `NEXT_PUBLIC_SITE_URL` for the return address. Run `supabase/migrations/005_paypal.sql` on a database created before PayPal.
 
 ## Data (Supabase)
 
