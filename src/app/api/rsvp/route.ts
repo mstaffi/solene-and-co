@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { addRsvp, getPublishedInvitation } from "@/lib/invitations";
 import { MEALS, rsvpClosed } from "@/lib/options";
+import { isEmail, normalizeEmail } from "@/lib/reminder-schedule";
+import { sendDueRemindersForInvitation } from "@/lib/reminders";
 
 function text(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -28,6 +30,14 @@ export async function POST(request: Request) {
   const attending = body.attending;
   const coming = attending === "yes";
   const requested = Math.round(Number(body.guestsCount) || 1);
+  const email = normalizeEmail(text(body.email, 160));
+  const wantsReminder = coming && body.wantsReminder === true;
+  if (email && !isEmail(email)) {
+    return NextResponse.json({ error: "That email address looks incomplete." }, { status: 400 });
+  }
+  if (wantsReminder && !email) {
+    return NextResponse.json({ error: "Please enter an email so we can send the reminder." }, { status: 400 });
+  }
 
   try {
     const record = await addRsvp({
@@ -38,9 +48,19 @@ export async function POST(request: Request) {
       meal: coming && settings.askMeal ? MEALS.find((meal) => meal.value === body.meal)?.value ?? "standard" : null,
       dietary: coming && settings.askDietary ? text(body.dietary, 300) : "",
       message: text(body.message, 1000),
+      email,
+      wantsReminder,
     });
+    if (wantsReminder) {
+      await sendDueRemindersForInvitation(invitation, email).catch((error) => {
+        console.error("Could not send the reminder due after this reply", error);
+      });
+    }
     return NextResponse.json({ id: record.id });
-  } catch {
-    return NextResponse.json({ error: "We could not save your reply. Please try again." }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error && error.message.startsWith("Reminders are not ready")
+      ? error.message
+      : "We could not save your reply. Please try again.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

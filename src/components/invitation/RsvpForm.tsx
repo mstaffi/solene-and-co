@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MEALS } from "@/lib/options";
+import { isEmail, normalizeEmail } from "@/lib/reminder-schedule";
 import type { RsvpSettings } from "@/lib/types";
 
 const fieldClass =
@@ -22,19 +23,36 @@ export function RsvpForm({
   const [error, setError] = useState("");
   const [attending, setAttending] = useState<"yes" | "no">("yes");
   const [lastReply, setLastReply] = useState<"yes" | "no">("yes");
+  const [wantsReminder, setWantsReminder] = useState(false);
+  const [lastReminder, setLastReminder] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    const email = normalizeEmail(String(form.get("email") ?? ""));
+    const reminder = attending === "yes" && wantsReminder;
     setStatus("saving");
     setError("");
+
+    if (email && !isEmail(email)) {
+      setStatus("error");
+      setError("That email address looks incomplete.");
+      return;
+    }
+    if (reminder && !email) {
+      setStatus("error");
+      setError("Please enter an email so we can send the reminder.");
+      return;
+    }
 
     if (mode !== "live" || !slug) {
       await new Promise((resolve) => window.setTimeout(resolve, 500));
       setLastReply(attending);
+      setLastReminder(false);
       setStatus("done");
       formElement.reset();
+      setWantsReminder(false);
       return;
     }
 
@@ -50,6 +68,8 @@ export function RsvpForm({
           meal: form.get("meal"),
           dietary: form.get("dietary"),
           message: form.get("message"),
+          email,
+          wantsReminder: reminder,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -64,8 +84,10 @@ export function RsvpForm({
       return;
     }
     setLastReply(attending);
+    setLastReminder(reminder);
     setStatus("done");
     formElement.reset();
+    setWantsReminder(false);
   }
 
   if (status === "done") {
@@ -74,7 +96,9 @@ export function RsvpForm({
         <p className="font-display text-3xl">{lastReply === "yes" ? "Thank you" : "You will be missed"}</p>
         <p className="mt-3 font-serif text-lg text-[var(--muted)]">
           {mode === "live"
-            ? "Your reply has been sent to the hosts."
+            ? lastReminder
+              ? "Your reply has been sent to the hosts. We will email you a reminder a week before and the day before."
+              : "Your reply has been sent to the hosts."
             : "This is a demo, so your reply was not saved or sent to anyone."}
         </p>
         <button
@@ -82,6 +106,7 @@ export function RsvpForm({
           onClick={() => {
             setStatus("idle");
             setAttending("yes");
+            setWantsReminder(false);
           }}
           className="mt-6 font-sans text-[10px] uppercase tracking-[0.24em] underline underline-offset-4"
         >
@@ -103,6 +128,19 @@ export function RsvpForm({
       <label className="block">
         <span className={labelClass}>Your name</span>
         <input required name="guestName" maxLength={120} autoComplete="name" className={fieldClass} style={fieldStyle} />
+      </label>
+
+      <label className="block">
+        <span className={labelClass}>Email{coming && wantsReminder ? "" : " (optional)"}</span>
+        <input
+          name="email"
+          type="email"
+          maxLength={160}
+          autoComplete="email"
+          required={coming && wantsReminder}
+          className={fieldClass}
+          style={fieldStyle}
+        />
       </label>
 
       <fieldset>
@@ -132,6 +170,21 @@ export function RsvpForm({
           ))}
         </div>
       </fieldset>
+
+      {coming && (
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name="wantsReminder"
+            checked={wantsReminder}
+            onChange={(event) => setWantsReminder(event.target.checked)}
+            className="mt-1"
+          />
+          <span className="font-serif text-base leading-6 text-[var(--ink)]">
+            Email me a reminder a week before and the day before
+          </span>
+        </label>
+      )}
 
       {coming && (settings.maxPartySize > 1 || settings.askMeal) && (
         <div className="grid grid-cols-2 gap-4">

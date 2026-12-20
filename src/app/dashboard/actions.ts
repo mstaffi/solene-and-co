@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { addGuest, getOwnedInvitation, removeGuest, setPublished, unlockInvitation } from "@/lib/invitations";
 import { isSiteOwner } from "@/lib/owner";
+import { sendDueRemindersForInvitation } from "@/lib/reminders";
 
 export async function publishAction(formData: FormData) {
   const user = await getCurrentUser();
@@ -47,6 +48,11 @@ export async function addGuestAction(_state: GuestFormState, formData: FormData)
   if (partySize < 1 || partySize > 10) return { error: "Party size must be between 1 and 10." };
 
   await addGuest({ invitationId, ownerId: user.id, name, email, partySize });
+  if (email) {
+    await sendDueRemindersForInvitation(invitation, email).catch((error) => {
+      console.error("Could not send the reminder due after adding a guest", error);
+    });
+  }
   revalidatePath(`/dashboard/${invitationId}/guests`);
   return { ok: true };
 }

@@ -40,6 +40,8 @@ type RsvpRow = {
   meal: Rsvp["meal"];
   dietary: string;
   message: string;
+  email?: string;
+  wants_reminder?: boolean;
   created_at: string;
 };
 
@@ -94,6 +96,8 @@ function toRsvp(row: RsvpRow): Rsvp {
     meal: row.meal,
     dietary: row.dietary ?? "",
     message: row.message,
+    email: row.email ?? "",
+    wantsReminder: Boolean(row.wants_reminder),
     createdAt: row.created_at,
   };
 }
@@ -144,6 +148,25 @@ export async function getOwnedInvitation(id: string, ownerId: string) {
       .maybeSingle<InvitationRow>(),
   );
   return row ? toInvitation(row) : null;
+}
+
+export async function getInvitation(id: string) {
+  if (!isUuid(id)) return null;
+  const row = check(
+    await db().from("invitations").select("*").eq("id", id).maybeSingle<InvitationRow>(),
+  );
+  return row ? toInvitation(row) : null;
+}
+
+export async function listPublishedInvitations() {
+  const rows = required(
+    await db()
+      .from("invitations")
+      .select("*")
+      .eq("status", "published")
+      .returns<InvitationRow[]>(),
+  );
+  return rows.map(toInvitation);
 }
 
 export async function getPublishedInvitation(slug: string) {
@@ -326,22 +349,29 @@ export async function findOrder(filter: {
 }
 
 export async function addRsvp(rsvp: Omit<Rsvp, "id" | "createdAt">) {
-  const row = required(
-    await db()
-      .from("rsvps")
-      .insert({
-        invitation_id: rsvp.invitationId,
-        guest_name: rsvp.guestName,
-        attending: rsvp.attending,
-        guests_count: rsvp.guestsCount,
-        meal: rsvp.meal,
-        dietary: rsvp.dietary,
-        message: rsvp.message,
-      })
-      .select("*")
-      .single<RsvpRow>(),
-  );
-  return toRsvp(row);
+  const values = {
+    invitation_id: rsvp.invitationId,
+    guest_name: rsvp.guestName,
+    attending: rsvp.attending,
+    guests_count: rsvp.guestsCount,
+    meal: rsvp.meal,
+    dietary: rsvp.dietary,
+    message: rsvp.message,
+    email: rsvp.email,
+    wants_reminder: rsvp.wantsReminder,
+  };
+  const first = await db().from("rsvps").insert(values).select("*").single<RsvpRow>();
+  if (first.error && /email|wants_reminder/.test(first.error.message)) {
+    if (rsvp.email || rsvp.wantsReminder) {
+      throw new Error("Reminders are not ready yet. Please send your reply without an email, or try again later.");
+    }
+    const { email: _email, wants_reminder: _wants, ...legacy } = values;
+    void _email;
+    void _wants;
+    const retry = await db().from("rsvps").insert(legacy).select("*").single<RsvpRow>();
+    return toRsvp(required(retry));
+  }
+  return toRsvp(required(first));
 }
 
 export async function listRsvps(invitationId: string) {

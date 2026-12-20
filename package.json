@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/owner-emails.test.mts"
+    "test": "node --experimental-strip-types --test src/lib/owner-emails.test.mts src/lib/reminder-schedule.test.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",
