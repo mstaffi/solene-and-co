@@ -210,15 +210,6 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         }}
       />
 
-      <motion.p
-        className="absolute inset-x-0 top-[max(1.1rem,env(safe-area-inset-top))] z-20 px-4 text-center font-serif text-[13px] italic tracking-[0.08em] sm:text-sm"
-        style={{ color: "#3C2E22", textShadow: "0 1px 0 rgba(255,248,236,0.85), 0 0 16px rgba(255,244,226,0.9)" }}
-        animate={{ opacity: opened ? 0 : 0.95 }}
-        transition={{ duration: 0.35 }}
-      >
-        Vous êtes cordialement invités
-      </motion.p>
-
       <motion.div
         className="absolute inset-x-0 top-[48%] z-20 flex -translate-y-1/2 justify-center px-5"
         initial={false}
