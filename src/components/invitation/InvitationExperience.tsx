@@ -206,7 +206,7 @@ export function InvitationExperience({
             key="scene"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: template.id === "royal-chateau" ? 1.15 : 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+            transition={{ duration: template.id === "royal-chateau" ? 0.8 : 0.9, ease: [0.22, 0.61, 0.36, 1] }}
           >
             <Scene
               template={template}

@@ -9,7 +9,6 @@ import { SharePanel } from "../SharePanel";
 import { calendarLink, dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
 import { Parallax, ScrollLine, useSectionProgress } from "../motion/Parallax";
-import { RevealTile, useRevealSet } from "../motion/RevealTile";
 import { DateCard } from "../motion/DateCard";
 import { GOLD } from "../motion/ScratchReveal";
 import { Drift, Flourish, WaxSeal } from "../motion/ornaments";
@@ -58,8 +57,6 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
   const monogram = initials(content);
   const links = mapLinks(content);
   const parts = dateParts(content.eventDate);
-  const photos = content.photos.slice(0, 6);
-  const tiles = useRevealSet();
   const [dateShown, setDateShown] = useState(false);
   const [timelineRef, timelineProgress] = useSectionProgress(["start 0.85", "end 0.6"]);
   const longestName = Math.max(content.couple.first.length, content.couple.second.length);
@@ -199,49 +196,6 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
     });
   }
 
-  if (features.gallery && photos.length > 0) {
-    chapters.push({
-      title: "Moments",
-      body: (
-        <div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {photos.map((photo, i) => {
-              const wide = photos.length % 2 === 1 && i === photos.length - 1;
-              return (
-                <div key={photo + i} className={`rounded-t-[999px] border p-1.5 ${wide ? "col-span-2 mx-auto w-1/2" : ""}`} style={{ borderColor: gold }}>
-                  <RevealTile
-                    revealed={tiles.revealed.has(i)}
-                    onToggle={() => tiles.toggle(i)}
-                    label={`photograph ${i + 1}`}
-                    className="aspect-[3/4] w-full rounded-t-[999px]"
-                    cover={
-                      <span className="flex h-full w-full flex-col items-center justify-center gap-2" style={{ background: "linear-gradient(180deg, var(--panel), var(--paper))" }}>
-                        <span className="font-italiana text-3xl" style={{ color: gold }}>
-                          {NUMERALS[i]}
-                        </span>
-                        <span className="font-sans text-[9px] uppercase tracking-[0.28em] text-[var(--muted)]">Tap to reveal</span>
-                      </span>
-                    }
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo} alt={`Photograph ${i + 1}`} className="h-full w-full object-cover" />
-                  </RevealTile>
-                </div>
-              );
-            })}
-          </div>
-          {tiles.revealed.size < photos.length && (
-            <div className="mt-8 text-center">
-              <button type="button" onClick={() => tiles.all(photos.length)} className={outline} style={{ borderColor: gold }}>
-                Reveal every moment
-              </button>
-            </div>
-          )}
-        </div>
-      ),
-    });
-  }
-
   chapters.push({
     title: "The venue",
     body: (
@@ -297,10 +251,11 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           >
             <span className="absolute inset-[6px] rounded-t-[999px] border" style={{ borderColor: `${gold}77` }} />
           </motion.div>
-          <div className="relative z-10 px-8 pt-16 text-center sm:px-14 sm:pt-24">
+          <div className="relative z-10 px-11 pt-[5.25rem] text-center sm:px-16 sm:pt-28">
             {content.greeting && (
               <motion.p
-                className="font-serif text-[11px] uppercase tracking-[0.28em] text-[var(--muted)] sm:text-xs sm:tracking-[0.32em]"
+                className="mx-auto max-w-[15.75rem] font-serif text-[10px] uppercase leading-5 tracking-[0.11em] text-[var(--muted)] sm:max-w-[20rem] sm:text-[11px] sm:tracking-[0.14em]"
+                style={{ paddingRight: "0.11em" }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}
