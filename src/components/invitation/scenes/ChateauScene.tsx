@@ -61,7 +61,6 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
   const photos = content.photos.slice(0, 6);
   const tiles = useRevealSet();
   const [dateShown, setDateShown] = useState(false);
-  const [portraitShown, setPortraitShown] = useState(false);
   const [timelineRef, timelineProgress] = useSectionProgress(["start 0.85", "end 0.6"]);
   const longestName = Math.max(content.couple.first.length, content.couple.second.length);
   const heroNameSize = longestName > 18 ? "text-[2rem] sm:text-4xl" : longestName > 11 ? "text-[2.35rem] sm:text-5xl" : "text-5xl sm:text-6xl";
@@ -132,21 +131,10 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           {content.heroImage && (
             <div className="mx-auto mt-12 w-[min(78%,340px)]">
               <div className="rounded-t-[999px] border p-2" style={{ borderColor: gold }}>
-                <RevealTile
-                  revealed={portraitShown}
-                  onToggle={() => setPortraitShown((value) => !value)}
-                  label="the portrait"
-                  className="aspect-[3/4] w-full rounded-t-[999px]"
-                  cover={
-                    <span className="flex h-full w-full flex-col items-center justify-center gap-4" style={{ background: "linear-gradient(180deg, var(--panel), var(--paper))" }}>
-                      <WaxSeal color={theme.accent} initials={monogram} className="h-20 w-20" />
-                      <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">Lift the veil</span>
-                    </span>
-                  }
-                >
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-t-[999px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={content.heroImage} alt={`Portrait of ${firstNames(content)}`} className="h-full w-full object-cover" />
-                </RevealTile>
+                </div>
               </div>
             </div>
           )}
@@ -311,18 +299,45 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           </motion.div>
           <div className="relative z-10 px-8 pt-16 text-center sm:px-14 sm:pt-24">
             {content.greeting && (
-              <AnimatedText text={content.greeting} onView={false} delay={0.2} className="font-serif text-[11px] uppercase tracking-[0.28em] text-[var(--muted)] sm:text-xs sm:tracking-[0.32em]" />
+              <motion.p
+                className="font-serif text-[11px] uppercase tracking-[0.28em] text-[var(--muted)] sm:text-xs sm:tracking-[0.32em]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+              >
+                {content.greeting}
+              </motion.p>
             )}
-            <AnimatedText as="h1" text={content.couple.first} by="letter" effect="ink" onView={false} delay={0.5} className={`${nameClass} ${heroNameSize} mt-4 leading-[1.15]`} />
+            <motion.h1
+              className={`${nameClass} ${heroNameSize} mt-4 leading-[1.15]`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.05, delay: 0.12, ease: [0.22, 0.61, 0.36, 1] }}
+            >
+              {content.couple.first}
+            </motion.h1>
             {content.couple.second && (
               <>
-                <motion.p className="my-1 font-serif text-2xl italic leading-none" style={{ color: gold }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
+                <motion.p
+                  className="my-1 font-serif text-2xl italic leading-none"
+                  style={{ color: gold }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.8, delay: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
+                >
                   &amp;
                 </motion.p>
-                <AnimatedText as="h1" text={content.couple.second} by="letter" effect="ink" onView={false} delay={1.3} className={`${nameClass} ${heroNameSize} leading-[1.15]`} />
+                <motion.h1
+                  className={`${nameClass} ${heroNameSize} leading-[1.15]`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.05, delay: 0.36, ease: [0.22, 0.61, 0.36, 1] }}
+                >
+                  {content.couple.second}
+                </motion.h1>
               </>
             )}
-            <Flourish color={gold} className="mx-auto mt-4 h-5 w-36" delay={1.6} />
+            <Flourish color={gold} className="mx-auto mt-4 h-5 w-36" delay={0.7} />
           </div>
           {art?.backdrop && (
             <div className="relative -mt-4 overflow-hidden">

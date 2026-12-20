@@ -59,13 +59,17 @@ function Couple({
 }) {
   return (
     <div className="text-center" style={{ color }}>
-      <p className={`${nameClass} text-[clamp(1.7rem,6.4vw,3rem)] leading-tight`}>{firstName(first)}</p>
+      <p className={`${nameClass} text-[clamp(2.6rem,11vw,4.6rem)] leading-[1.05]`} style={{ WebkitTextStroke: "0.45px currentColor" }}>
+        {firstName(first)}
+      </p>
       {second.trim() && (
         <>
-          <p className="my-0.5 font-serif text-2xl italic leading-none" style={{ color: gold }}>
+          <p className="my-1 font-serif text-3xl italic leading-none" style={{ color: gold }}>
             &amp;
           </p>
-          <p className={`${nameClass} text-[clamp(1.7rem,6.4vw,3rem)] leading-tight`}>{firstName(second)}</p>
+          <p className={`${nameClass} text-[clamp(2.6rem,11vw,4.6rem)] leading-[1.05]`} style={{ WebkitTextStroke: "0.45px currentColor" }}>
+            {firstName(second)}
+          </p>
         </>
       )}
     </div>
@@ -74,7 +78,7 @@ function Couple({
 
 /** Photographic cream limestone doors — full-bleed, then parting onto the château garden. */
 export function ChateauOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
-  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 3800, 0);
+  const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 6800, 0);
   const doors = DOORS;
   const beyond = artwork?.story ?? "/invitations/chateau-garden.jpg";
   const gold = theme.line;
@@ -196,13 +200,13 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       <motion.div
         className="absolute inset-x-0 top-[48%] z-20 flex -translate-y-1/2 justify-center px-5"
         initial={false}
-        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 14 }}
-        transition={{ delay: opened ? (reduced ? 0.05 : 1.05) : 0, duration: 0.9, ease: CINEMA }}
+        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 10 }}
+        transition={{ delay: opened ? (reduced ? 0.05 : 1.15) : 0, duration: 1.05, ease: CINEMA }}
       >
         <div
           className="@container w-full text-center"
           style={{
-            maxWidth: "min(48vw, 16rem)",
+            maxWidth: "min(82vw, 24rem)",
             textShadow: "0 2px 18px rgba(255,240,210,0.7), 0 1px 2px rgba(40,24,8,0.25)",
           }}
         >
@@ -223,7 +227,7 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         style={{ background: theme.paper }}
         initial={{ opacity: 0 }}
         animate={{ opacity: opened ? 1 : 0 }}
-        transition={{ delay: opened ? (reduced ? 0.15 : 2.15) : 0, duration: 1.15, ease: [0.45, 0.05, 0.2, 1] }}
+        transition={{ delay: opened ? (reduced ? 0.15 : 5.15) : 0, duration: 1.2, ease: [0.45, 0.05, 0.2, 1] }}
       />
     </button>
   );
