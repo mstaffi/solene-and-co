@@ -17,10 +17,10 @@ function firstName(value: string) {
 function Prompt({ color, label }: { color: string; label: string }) {
   return (
     <motion.span
-      animate={{ opacity: [0.45, 1, 0.45] }}
+      animate={{ opacity: [0.55, 1, 0.55] }}
       transition={{ duration: 2.4, repeat: Infinity }}
-      className="font-sans text-[10px] uppercase tracking-[0.42em]"
-      style={{ color }}
+      className="font-sans text-[10px] uppercase tracking-[0.34em]"
+      style={{ color, textShadow: "0 1px 0 rgba(255,248,236,0.8), 0 0 14px rgba(255,244,226,0.85)" }}
     >
       {label}
     </motion.span>
@@ -185,8 +185,8 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       />
 
       <motion.p
-        className="absolute inset-x-0 top-[max(1.1rem,env(safe-area-inset-top))] z-20 text-center font-sans text-[9px] uppercase tracking-[0.46em]"
-        style={{ color: gold, textShadow: "0 1px 14px rgba(20,12,6,0.55)" }}
+        className="absolute inset-x-0 top-[max(1.1rem,env(safe-area-inset-top))] z-20 px-4 text-center font-serif text-[13px] italic tracking-[0.08em] sm:text-sm"
+        style={{ color: "#3C2E22", textShadow: "0 1px 0 rgba(255,248,236,0.85), 0 0 16px rgba(255,244,226,0.9)" }}
         animate={{ opacity: opened ? 0 : 0.95 }}
         transition={{ duration: 0.45 }}
       >
@@ -215,7 +215,7 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         animate={{ opacity: stage === "closed" ? 1 : 0 }}
         transition={{ duration: 0.25 }}
       >
-        <Prompt color="#F7F0E4" label="Tap the doors to open" />
+        <Prompt color="#3C2E22" label="Tap the doors to open" />
       </motion.div>
 
       <motion.div

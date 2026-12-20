@@ -137,9 +137,13 @@ export function InvitationExperience({
 
   function startMusic() {
     if (!content.musicEnabled || playing) return;
-    playerRef.current ??= new AmbientPlayer();
-    playerRef.current.start(music);
-    setPlaying(true);
+    try {
+      playerRef.current ??= new AmbientPlayer();
+      playerRef.current.start(music);
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
   }
 
   function toggleMusic() {
