@@ -185,8 +185,6 @@ export type Rsvp = {
   meal: MealPreference | null;
   dietary: string;
   message: string;
-  email: string;
-  wantsReminder: boolean;
   createdAt: string;
 };
 

@@ -30,19 +30,13 @@ Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout is un
 
 ## Data (Supabase)
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor. This creates the tables and a private `media` storage bucket. If the project already exists, also run each file in `supabase/migrations/` that has not been applied yet, including `005_reminders.sql`.
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor. This creates the tables and a private `media` storage bucket.
 2. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (the `sb_secret_...` key).
-
-## Guest reminders
-
-Guests who reply yes can leave an email and ask for a reminder a week before the event and again the day before. A guest-list email is reminded on the same schedule unless that guest declined. Each reminder includes a link to stop further notes.
-
-Set `RESEND_API_KEY`, `RESEND_FROM`, and `CRON_SECRET`. `RESEND_FROM` must use a domain verified in Resend. Vercel Cron calls `/api/reminders` once a day at 13:00 UTC and sends `Authorization: Bearer` with `CRON_SECRET`. Until those values and the reminder migration are in place, replies still save, and no reminder email is sent.
 
 Row level security is on for every table with no public policies, so the publishable key can read nothing. The Next.js server uses the secret key and checks ownership before returning invitations, orders, or guest replies.
 
 ## Deploy (Vercel)
 
-Import the repo in Vercel and add the same environment variables under Project Settings → Environment Variables, including the reminder variables when you want those emails to send. Photo uploads are capped at 4 MB to stay under Vercel's request size limit.
+Import the repo in Vercel and add the same environment variables under Project Settings → Environment Variables. Photo uploads are capped at 4 MB to stay under Vercel's request size limit.
 
 Template configuration and sample demo content live in `src/lib/templates.ts`.

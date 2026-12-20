@@ -127,12 +127,10 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
           <p className="mt-4 font-serif text-lg text-stone">No replies yet. Share your link to start receiving them.</p>
         ) : (
           <div className="mt-6 overflow-x-auto border border-line bg-ivory">
-            <table className="w-full min-w-[920px] text-left font-sans text-sm">
+            <table className="w-full min-w-[760px] text-left font-sans text-sm">
               <thead className="border-b border-line text-[10px] uppercase tracking-[0.16em] text-stone">
                 <tr>
                   <th className="px-4 py-3">Guest</th>
-                  <th className="px-4 py-3">Email</th>
-                  <th className="px-4 py-3">Reminder</th>
                   <th className="px-4 py-3">Reply</th>
                   <th className="px-4 py-3">Party</th>
                   <th className="px-4 py-3">Meal</th>
@@ -145,8 +143,6 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
                 {rsvps.map((rsvp) => (
                   <tr key={rsvp.id} className="border-b border-line/60 align-top last:border-0">
                     <td className="px-4 py-3">{rsvp.guestName}</td>
-                    <td className="px-4 py-3">{rsvp.email || "None"}</td>
-                    <td className="px-4 py-3">{rsvp.attending === "yes" && rsvp.wantsReminder ? "Yes" : "No"}</td>
                     <td className="px-4 py-3">{rsvp.attending === "yes" ? "Attending" : rsvp.attending === "no" ? "Declined" : "Undecided"}</td>
                     <td className="px-4 py-3">{rsvp.attending === "yes" ? rsvp.guestsCount : "0"}</td>
                     <td className="px-4 py-3">{mealLabel(rsvp.meal)}</td>
@@ -165,7 +161,6 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
         <h2 className="font-display text-3xl">Guest list</h2>
         <p className="mt-2 font-serif text-lg text-stone">
           Add the people you are inviting. Anyone on the list who has not replied under the same name counts as pending.
-          A guest with an email receives a reminder a week before and the day before, unless they declined or asked us to stop.
         </p>
         <div className="mt-6 border border-line bg-ivory p-5">
           <AddGuestForm invitationId={invitation.id} />

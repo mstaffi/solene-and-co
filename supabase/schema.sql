@@ -63,28 +63,9 @@ create table if not exists public.rsvps (
   meal text,
   dietary text not null default '',
   message text not null default '',
-  email text not null default '',
-  wants_reminder boolean not null default false,
   created_at timestamptz not null default now()
 );
 create index if not exists rsvps_invitation_idx on public.rsvps (invitation_id);
-
-create table if not exists public.reminder_sends (
-  id uuid primary key default gen_random_uuid(),
-  invitation_id uuid not null references public.invitations (id) on delete cascade,
-  email text not null,
-  kind text not null check (kind in ('week', 'day')),
-  sent_at timestamptz not null default now(),
-  unique (invitation_id, email, kind)
-);
-create index if not exists reminder_sends_invitation_idx on public.reminder_sends (invitation_id);
-
-create table if not exists public.reminder_opt_outs (
-  invitation_id uuid not null references public.invitations (id) on delete cascade,
-  email text not null,
-  created_at timestamptz not null default now(),
-  primary key (invitation_id, email)
-);
 
 create table if not exists public.guests (
   id uuid primary key default gen_random_uuid(),
@@ -112,8 +93,6 @@ alter table public.orders enable row level security;
 alter table public.rsvps enable row level security;
 alter table public.media enable row level security;
 alter table public.guests enable row level security;
-alter table public.reminder_sends enable row level security;
-alter table public.reminder_opt_outs enable row level security;
 
 -- One row: the shop's Etsy API tokens, written when the shop connects.
 create table if not exists public.etsy_auth (
@@ -133,7 +112,7 @@ alter table public.etsy_auth enable row level security;
 -- publishable key's roles (anon, authenticated) are deliberately not granted.
 grant usage on schema public to service_role;
 grant select, insert, update, delete
-  on public.profiles, public.sessions, public.invitations, public.orders, public.rsvps, public.media, public.guests, public.etsy_auth, public.reminder_sends, public.reminder_opt_outs
+  on public.profiles, public.sessions, public.invitations, public.orders, public.rsvps, public.media, public.guests, public.etsy_auth
   to service_role;
 
 -- Private bucket: photos are served through /media/{file} on the site.
