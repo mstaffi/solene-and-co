@@ -9,8 +9,6 @@ const CINEMA = [0.65, 0, 0.25, 1] as const;
 const DOORS = "/templates/royal-chateau-doors.jpg";
 /** Same doors with the bow and card lifted off, so the leaves can part without slicing them. */
 const DOOR_LEAVES = "/templates/royal-chateau-doors-open.jpg";
-/** Bow, handle, and card, so they can lift away before the doors swing. */
-const DOOR_BOW = "/templates/royal-chateau-bow.webp";
 
 function firstName(value: string) {
   return value.trim().split(/\s+/)[0] ?? value;
@@ -78,14 +76,13 @@ function Couple({
   );
 }
 
-/** Photographic cream limestone doors — the bow lifts, then each leaf swings on its hinge. */
+/** Photographic cream limestone doors — full-bleed, then parting onto the château garden. */
 export function ChateauOpening({ theme, first, second, nameClass, className, onTap, onDone, artwork }: OpeningProps) {
   const { stage, opened, trigger, reduced } = useCinema(onTap, onDone, 4100, 0);
   const doors = DOORS;
   const beyond = artwork?.story ?? "/invitations/chateau-garden.jpg";
   const gold = theme.line;
   const doorPos = "50% 48%";
-  const swinging = opened && !reduced;
 
   return (
     <button
@@ -98,8 +95,8 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       {/* Beyond the doors: garden atmosphere */}
       <motion.div
         className="absolute inset-0"
-        animate={swinging ? { scale: 1.03 } : { scale: 1 }}
-        transition={{ duration: 1.8, ease: [0.22, 0.61, 0.36, 1] }}
+        animate={opened && !reduced ? { scale: 1.045 } : { scale: 1 }}
+        transition={{ duration: 2.6, ease: [0.22, 0.61, 0.36, 1] }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={beyond} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "50% 40%" }} />
@@ -112,99 +109,80 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
         }}
       />
 
-      {/* Leaves stay decoded under the closed photograph, then swing after the bow has cleared. */}
-      <div className="absolute inset-0 z-10" style={{ perspective: "1280px", perspectiveOrigin: "50% 46%" }}>
-        {(["left", "right"] as const).map((side) => (
-          <motion.div
-            key={side}
-            data-door={side}
-            className="absolute top-0 h-full w-1/2"
-            style={{
-              left: side === "left" ? 0 : "50%",
-              transformOrigin: side === "left" ? "left center" : "right center",
-              transformStyle: "preserve-3d",
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-            }}
-            initial={false}
-            animate={
-              reduced
-                ? { opacity: opened ? 0 : 1, rotateY: 0 }
-                : { rotateY: swinging ? (side === "left" ? -62 : 62) : 0, opacity: 1 }
-            }
-            transition={
-              reduced
-                ? { duration: 0.35 }
-                : { delay: swinging ? 0.48 : 0, duration: 1.12, ease: [0.33, 0.02, 0.18, 1] }
-            }
-          >
-            <div className="absolute inset-0 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={DOOR_LEAVES} alt="" className="pointer-events-none absolute h-px w-px opacity-0" />
+
+      {/* Flat until the tap — a 3D layer blurs the still on phones. */}
+      {!opened && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={doors}
+          alt=""
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none object-cover"
+          style={{ objectPosition: doorPos }}
+        />
+      )}
+
+      {opened && (
+        <div className="absolute inset-0 z-10 overflow-hidden" style={{ perspective: "1800px" }}>
+          {(["left", "right"] as const).map((side) => (
+            <motion.div
+              key={side}
+              data-door={side}
+              className="absolute inset-0"
+              style={{
+                transformOrigin: `${side} center`,
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+                clipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+                WebkitClipPath: side === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+              }}
+              initial={{ rotateY: 0 }}
+              animate={
+                reduced
+                  ? { x: side === "left" ? "-52%" : "52%", rotateY: 0, opacity: 0 }
+                  : { rotateY: side === "left" ? [0, -58, -74] : [0, 58, 74] }
+              }
+              transition={
+                reduced
+                  ? { duration: 0.45 }
+                  : {
+                      duration: 1.65,
+                      times: [0, 0.22, 1],
+                      ease: [
+                        [0.16, 0.8, 0.24, 1],
+                        [0.22, 0.4, 0.2, 1],
+                      ],
+                    }
+              }
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={DOOR_LEAVES}
                 alt=""
-                className="pointer-events-none absolute top-0 h-full max-w-none select-none object-cover"
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+                style={{ objectPosition: doorPos }}
+              />
+              <motion.div
+                aria-hidden
+                className={`pointer-events-none absolute inset-y-0 w-12 ${side === "left" ? "right-0" : "left-0"}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: reduced ? 0 : 1 }}
+                transition={{ delay: 0.22, duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
                 style={{
-                  width: "200%",
-                  left: side === "left" ? 0 : "-100%",
-                  objectPosition: doorPos,
+                  background:
+                    side === "left"
+                      ? "linear-gradient(90deg, transparent, rgba(40,28,16,0.22))"
+                      : "linear-gradient(270deg, transparent, rgba(40,28,16,0.22))",
                 }}
               />
-            </div>
-            <motion.span
-              aria-hidden
-              className={`pointer-events-none absolute inset-y-0 w-[6px] ${side === "left" ? "right-0" : "left-0"}`}
-              initial={false}
-              animate={{ opacity: swinging ? 1 : 0 }}
-              transition={{ delay: swinging ? 0.52 : 0, duration: 0.25 }}
-              style={{
-                background:
-                  side === "left"
-                    ? "linear-gradient(90deg, rgba(92,68,42,0.05), rgba(62,44,26,0.55))"
-                    : "linear-gradient(270deg, rgba(92,68,42,0.05), rgba(62,44,26,0.55))",
-              }}
-            />
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              initial={false}
-              animate={{ opacity: swinging ? 1 : 0 }}
-              transition={{ delay: swinging ? 0.62 : 0, duration: 0.4 }}
-              style={{
-                background:
-                  side === "left"
-                    ? "linear-gradient(90deg, rgba(40,26,14,0.08), rgba(40,26,14,0.28))"
-                    : "linear-gradient(270deg, rgba(40,26,14,0.08), rgba(40,26,14,0.28))",
-              }}
-            />
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Bow and card lift off the leaves, then the doors can swing. */}
-      <motion.img
-        src={DOOR_BOW}
-        alt=""
-        className="pointer-events-none absolute inset-0 z-[12] h-full w-full select-none object-cover"
-        style={{ objectPosition: doorPos }}
-        initial={false}
-        animate={opened ? { opacity: 0, y: reduced ? 0 : -36, scale: reduced ? 1 : 1.03 } : { opacity: 1, y: 0, scale: 1 }}
-        transition={{ delay: opened && !reduced ? 0.08 : 0, duration: reduced ? 0.2 : 0.46, ease: [0.22, 0.61, 0.36, 1] }}
-      />
-
-      {/* Flat closed doors stay until the tap, then give way to the matching leaves. */}
-      <motion.img
-        src={doors}
-        alt=""
-        className="pointer-events-none absolute inset-0 z-[13] h-full w-full select-none object-cover"
-        style={{ objectPosition: doorPos }}
-        initial={false}
-        animate={{ opacity: opened ? 0 : 1 }}
-        transition={{ duration: reduced ? 0.16 : 0.12, ease: "linear" }}
-      />
+            </motion.div>
+          ))}
+        </div>
+      )}
 
       <div
-        className="pointer-events-none absolute inset-0 z-[14]"
+        className="pointer-events-none absolute inset-0 z-[12]"
         style={{
           background: "linear-gradient(180deg, rgba(40,28,16,0.1) 0%, transparent 10%, transparent 90%, rgba(40,28,16,0.16) 100%)",
         }}
@@ -213,8 +191,8 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       <motion.div
         className="absolute inset-x-0 top-[48%] z-20 flex -translate-y-1/2 justify-center px-5"
         initial={false}
-        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 8 }}
-        transition={{ delay: opened ? (reduced ? 0.05 : 1.2) : 0, duration: 0.5, ease: CINEMA }}
+        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 10 }}
+        transition={{ delay: opened ? (reduced ? 0.05 : 1.15) : 0, duration: 1.05, ease: CINEMA }}
       >
         <div
           className="@container w-full text-center"
