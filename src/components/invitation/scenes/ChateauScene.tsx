@@ -79,7 +79,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
         >
           <p className="font-serif text-sm uppercase tracking-[0.28em] text-[var(--muted)]">{parts?.weekday}</p>
           <p className="mt-1 font-display text-6xl leading-none">{parts?.day ?? content.eventDate}</p>
-          <p className="mt-2 font-serif text-[1.65rem] leading-none tracking-[0.06em]" style={{ color: "#7A5A28" }}>
+          <p className="mt-2 font-serif text-[1.65rem] font-semibold leading-none tracking-[0.06em]" style={{ color: "#7A5A28" }}>
             {parts ? `${parts.month} ${parts.year}` : ""}
           </p>
           <p className="mt-1 font-serif text-lg italic text-[var(--muted)]">at {formatTime(content.eventTime)}</p>
