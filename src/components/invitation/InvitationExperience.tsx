@@ -9,7 +9,8 @@ import { musicFor } from "@/lib/templates";
 import type { InvitationContent, NameFont, OpeningStyle, SceneStyle, TemplateConfig } from "@/lib/types";
 import { Countdown } from "./Countdown";
 import { EventList, VideoFrame } from "./EventsAndVideo";
-import { calendarLink, formatLongDate, formatTime } from "./format";
+import { CalendarButton } from "./CalendarButton";
+import { formatLongDate, formatTime } from "./format";
 import { DateCard } from "./motion/DateCard";
 import { ScrollRootContext } from "./motion/Parallax";
 import { OPENINGS } from "./openings";
@@ -303,15 +304,11 @@ export function InvitationExperience({
                   </div>
                 )}
                 {features.calendar && (
-                  <a
-                    href={calendarLink(content)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <CalendarButton
+                    content={content}
                     className="mt-8 inline-block border px-5 py-3 font-sans text-[10px] uppercase tracking-[0.24em]"
                     style={{ borderColor: "var(--line)" }}
-                  >
-                    Add to calendar
-                  </a>
+                  />
                 )}
               </Reveal>
 

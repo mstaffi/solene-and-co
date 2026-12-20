@@ -6,7 +6,8 @@ import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
 import { SharePanel } from "../SharePanel";
-import { calendarLink, dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
+import { CalendarButton } from "../CalendarButton";
+import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
 import { Parallax, ScrollLine, useSectionProgress } from "../motion/Parallax";
 import { DateCard } from "../motion/DateCard";
@@ -93,9 +94,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
                 </div>
               )}
               {features.calendar && (
-                <a href={calendarLink(content)} target="_blank" rel="noopener noreferrer" className={`${outline} mt-8`} style={{ borderColor: gold }}>
-                  Add to calendar
-                </a>
+                <CalendarButton content={content} className={`${outline} mt-8`} style={{ borderColor: gold }} />
               )}
             </motion.div>
           )}

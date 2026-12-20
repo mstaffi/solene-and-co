@@ -7,7 +7,8 @@ import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
 import { SharePanel } from "../SharePanel";
-import { calendarLink, dateParts, firstNames, formatLongDate, formatTime, mapLinks, rsvpLine } from "../format";
+import { CalendarButton } from "../CalendarButton";
+import { dateParts, firstNames, formatLongDate, formatTime, mapLinks, rsvpLine } from "../format";
 import { Bauble, GiftBox, LightString, Pearls, RibbonDivider, Snowfall, Snowflake, tartan } from "../holiday/ornaments";
 import { AnimatedText } from "../motion/AnimatedText";
 import { DateCard } from "../motion/DateCard";
@@ -296,9 +297,7 @@ export function HolidayScene({ template, content, theme, mode, slug, nameClass, 
                 </div>
               )}
               {features.calendar && (
-                <a href={calendarLink(content)} target="_blank" rel="noopener noreferrer" className={`${pill} mt-8 border`} style={{ borderColor: "var(--line)" }}>
-                  Add to calendar
-                </a>
+                <CalendarButton content={content} className={`${pill} mt-8 border`} style={{ borderColor: "var(--line)" }} />
               )}
             </motion.div>
           )}

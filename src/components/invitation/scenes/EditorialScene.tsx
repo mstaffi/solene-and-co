@@ -6,7 +6,8 @@ import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
 import { SharePanel } from "../SharePanel";
-import { calendarLink, dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
+import { CalendarButton } from "../CalendarButton";
+import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
 import { DateCard } from "../motion/DateCard";
 import { Parallax } from "../motion/Parallax";
@@ -96,9 +97,7 @@ export function EditorialScene({ template, content, theme, mode, slug, nameClass
                 </div>
               )}
               {features.calendar && (
-                <a href={calendarLink(content)} target="_blank" rel="noopener noreferrer" className={`${button} mt-8`} style={{ borderColor: "var(--ink)" }}>
-                  Add to calendar
-                </a>
+                <CalendarButton content={content} className={`${button} mt-8`} style={{ borderColor: "var(--ink)" }} />
               )}
             </motion.div>
           )}
