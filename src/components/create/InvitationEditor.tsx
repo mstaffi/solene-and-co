@@ -111,6 +111,7 @@ export function InvitationEditor({
   invitationId: initialInvitationId,
   status,
   paid,
+  ownerAccess,
   slug,
 }: {
   initialTemplateId: string;
@@ -118,6 +119,7 @@ export function InvitationEditor({
   invitationId?: string;
   status?: "draft" | "published";
   paid?: boolean;
+  ownerAccess?: boolean;
   slug?: string;
 }) {
   const router = useRouter();
@@ -127,7 +129,7 @@ export function InvitationEditor({
   const [step, setStep] = useState(0);
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [replay, setReplay] = useState(0);
-  const [saving, setSaving] = useState<null | "draft" | "checkout">(null);
+  const [saving, setSaving] = useState<null | "draft" | "checkout" | "publish">(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
   const [listening, setListening] = useState(false);
@@ -251,7 +253,7 @@ export function InvitationEditor({
     });
   }
 
-  async function save(intent: "draft" | "checkout") {
+  async function save(intent: "draft" | "checkout" | "publish") {
     for (let i = 0; i < STEPS.length - 1; i += 1) {
       const error = validateStep(i, content);
       if (error) {
@@ -275,16 +277,33 @@ export function InvitationEditor({
     } catch {
       data = { error: "You appear to be offline. Your changes are still here, so try again." };
     }
-    setSaving(null);
     if (!ok || !data.id) {
+      setSaving(null);
       setMessage({ kind: "error", text: data.error ?? "We could not save your invitation." });
       return;
     }
     setInvitationId(data.id);
     if (intent === "checkout") {
+      setSaving(null);
       router.push(`/checkout/${data.id}`);
       return;
     }
+    if (intent === "publish") {
+      const publishedResponse = await fetch("/api/invitations/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invitationId: data.id }),
+      });
+      const publishedBody = (await publishedResponse.json().catch(() => ({}))) as { slug?: string; error?: string };
+      setSaving(null);
+      if (!publishedResponse.ok || !publishedBody.slug) {
+        setMessage({ kind: "error", text: publishedBody.error ?? "We could not publish your invitation." });
+        return;
+      }
+      router.push(`/dashboard?published=${publishedBody.slug}`);
+      return;
+    }
+    setSaving(null);
     window.history.replaceState(null, "", `/create?invitation=${data.id}`);
     setMessage({
       kind: "ok",
@@ -634,8 +653,10 @@ export function InvitationEditor({
                     ))}
                   </div>
                 ))}
-                {paid && !published && (
-                  <p className="bg-lavender/40 px-3 py-2 font-serif text-lg">Payment received. Save, then publish from your dashboard.</p>
+                {(paid || ownerAccess) && !published && (
+                  <p className="bg-lavender/40 px-3 py-2 font-serif text-lg">
+                    {ownerAccess ? "Studio owner access. You can publish this invitation without checkout." : "Payment received. Save, then publish from your dashboard."}
+                  </p>
                 )}
               </div>
             </div>
@@ -671,10 +692,15 @@ export function InvitationEditor({
                   View live invitation
                 </Link>
               )
-            ) : paid ? (
-              <Link href="/dashboard" className="bg-charcoal px-5 py-3.5 font-sans text-[10px] uppercase tracking-[0.22em] text-cream">
-                Go to dashboard to publish
-              </Link>
+            ) : paid || ownerAccess ? (
+              <button
+                type="button"
+                onClick={() => void save("publish")}
+                disabled={saving !== null || uploading}
+                className="bg-charcoal px-5 py-3.5 font-sans text-[10px] uppercase tracking-[0.22em] text-cream disabled:opacity-60"
+              >
+                {saving === "publish" ? "Publishing…" : "Publish invitation"}
+              </button>
             ) : (
               <button
                 type="button"

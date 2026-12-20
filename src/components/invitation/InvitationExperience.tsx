@@ -137,9 +137,13 @@ export function InvitationExperience({
 
   function startMusic() {
     if (!content.musicEnabled || playing) return;
-    playerRef.current ??= new AmbientPlayer();
-    playerRef.current.start(music);
-    setPlaying(true);
+    try {
+      playerRef.current ??= new AmbientPlayer();
+      playerRef.current.start(music);
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
   }
 
   function toggleMusic() {
@@ -198,7 +202,12 @@ export function InvitationExperience({
             />
           </motion.div>
         ) : Scene ? (
-          <motion.article key="scene" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9 }}>
+          <motion.article
+            key="scene"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: template.id === "royal-chateau" ? 1.15 : 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+          >
             <Scene
               template={template}
               content={content}

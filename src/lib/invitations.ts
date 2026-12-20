@@ -211,7 +211,7 @@ function inviteCode() {
   return Array.from(randomBytes(6), (byte) => alphabet[byte % alphabet.length]).join("");
 }
 
-/** Called only from the verified Stripe webhook: records the purchased plan without publishing. */
+/** Records the plan without publishing. Used after a verified payment or an owner grant. */
 export async function unlockInvitation(invitationId: string, plan: Plan) {
   const row = check(
     await db().from("invitations").select("*").eq("id", invitationId).maybeSingle<InvitationRow>(),
