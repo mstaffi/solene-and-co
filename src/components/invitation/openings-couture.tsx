@@ -206,11 +206,23 @@ export function ChateauOpening({ theme, first, second, nameClass, className, onT
       </motion.div>
 
       <motion.div
-        className="absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center"
+        className="absolute inset-x-0 bottom-[max(1.35rem,env(safe-area-inset-bottom))] z-20 flex justify-center px-4"
         animate={{ opacity: stage === "closed" ? 1 : 0 }}
         transition={{ duration: 0.25 }}
       >
-        <Prompt color="#3C2E22" label="Tap the doors to open" />
+        <motion.span
+          animate={{ opacity: [0.9, 1, 0.9] }}
+          transition={{ duration: 2.4, repeat: Infinity }}
+          className="border px-4 py-2 font-sans text-[11px] uppercase tracking-[0.22em]"
+          style={{
+            color: "#2A2218",
+            background: "rgba(255, 248, 236, 0.94)",
+            borderColor: "#B8914E",
+            boxShadow: "0 2px 12px rgba(40, 28, 16, 0.22)",
+          }}
+        >
+          Tap the doors to open
+        </motion.span>
       </motion.div>
 
       <motion.div
