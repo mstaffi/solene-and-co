@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { getCurrentUser } from "@/lib/auth";
 import { listInvitationsForOwner, listOrdersForOwner } from "@/lib/invitations";
+import { isSiteOwner } from "@/lib/owner";
 import { EVENT_TYPES, displayNames } from "@/lib/options";
 import { PLANS, getTemplate } from "@/lib/templates";
 import { publishAction, unpublishAction } from "./actions";
@@ -53,6 +54,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
 
   const query = await searchParams;
   const published = typeof query.published === "string" ? query.published : "";
+  const ownerAccess = isSiteOwner(user.email);
   const [invitations, orders] = await Promise.all([listInvitationsForOwner(user.id), listOrdersForOwner(user.id)]);
   const paidOrders = orders.filter((order) => order.status === "paid");
 
@@ -127,12 +129,12 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
                     {live && <Link href={`/i/${invitation.slug}`} className={action}>View live</Link>}
                   </div>
                   <div className="mt-auto pt-5">
-                    {!paid && (
+                    {!paid && !ownerAccess && (
                       <Link href={`/checkout/${invitation.id}`} className="block bg-charcoal px-4 py-3 text-center font-sans text-[10px] uppercase tracking-[0.22em] text-cream">
                         Checkout to publish · from $39
                       </Link>
                     )}
-                    {paid && !live && (
+                    {(paid || ownerAccess) && !live && (
                       <form action={publishAction}>
                         <input type="hidden" name="invitationId" value={invitation.id} />
                         <SubmitButton pending="Publishing…" className="w-full bg-charcoal px-4 py-3 font-sans text-[10px] uppercase tracking-[0.22em] text-cream disabled:opacity-60">

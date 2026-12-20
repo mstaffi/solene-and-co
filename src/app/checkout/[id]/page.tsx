@@ -3,8 +3,10 @@ import Link from "next/link";
 import { AuthPanel } from "@/components/account/AuthPanel";
 import { SiteFooter } from "@/components/storefront/SiteFooter";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
+import { publishAction } from "@/app/dashboard/actions";
 import { getCurrentUser } from "@/lib/auth";
 import { getOwnedInvitation } from "@/lib/invitations";
+import { isSiteOwner } from "@/lib/owner";
 import { displayNames } from "@/lib/options";
 import { stripeEnabled } from "@/lib/stripe";
 import { PLANS, getTemplate } from "@/lib/templates";
@@ -53,6 +55,23 @@ async function Checkout({ params, searchParams }: PageProps<"/checkout/[id]">) {
       <div className="py-16 text-center">
         <h1 className="font-display text-4xl">Invitation not found</h1>
         <Link href="/dashboard" className="mt-6 inline-block underline">My invitations</Link>
+      </div>
+    );
+  }
+
+  if (!invitation.plan && isSiteOwner(user.email)) {
+    return (
+      <div className="mx-auto max-w-lg py-16 text-center">
+        <h1 className="font-display text-4xl">Studio owner access</h1>
+        <p className="mt-3 font-serif text-lg text-stone">
+          You can publish this invitation without checkout, then send the guest link.
+        </p>
+        <form action={publishAction} className="mt-8">
+          <input type="hidden" name="invitationId" value={invitation.id} />
+          <SubmitButton pending="Publishing…" className="bg-charcoal px-6 py-3 font-sans text-[10px] uppercase tracking-[0.22em] text-cream">
+            Publish invitation
+          </SubmitButton>
+        </form>
       </div>
     );
   }

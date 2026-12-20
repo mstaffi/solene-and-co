@@ -3,12 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { addGuest, getOwnedInvitation, removeGuest, setPublished } from "@/lib/invitations";
+import { addGuest, getOwnedInvitation, removeGuest, setPublished, unlockInvitation } from "@/lib/invitations";
+import { isSiteOwner } from "@/lib/owner";
 
 export async function publishAction(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) redirect("/dashboard");
   const id = String(formData.get("invitationId") ?? "");
+  const invitation = await getOwnedInvitation(id, user.id);
+  if (!invitation) redirect("/dashboard");
+  if (!invitation.plan) {
+    if (!isSiteOwner(user.email)) redirect(`/checkout/${id}`);
+    const granted = await unlockInvitation(invitation.id, "signature");
+    if (!granted) redirect("/dashboard");
+  }
   const result = await setPublished(id, user.id, true);
   if ("error" in result) redirect(`/checkout/${id}`);
   redirect(`/dashboard?published=${result.invitation.slug}`);

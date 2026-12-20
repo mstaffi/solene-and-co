@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Payments
 
-Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout runs in a clearly labelled test mode that publishes without charging. Optionally set `NEXT_PUBLIC_SITE_URL` for Stripe return URLs.
+Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout is unavailable for customers. Set `OWNER_EMAILS` to the studio owner's sign-in email, or several emails separated by commas. Those accounts can publish an invitation without paying, then share `/i/{slug}` with guests. Optionally set `NEXT_PUBLIC_SITE_URL` for return URLs.
 
 ## Data (Supabase)
 
