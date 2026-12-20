@@ -137,7 +137,7 @@ export function RsvpForm({
         <div className="grid grid-cols-2 gap-4">
           {settings.maxPartySize > 1 && (
             <label className="block">
-              <span className={labelClass}>Attending, including you</span>
+              <span className={`${labelClass} block min-h-10`}>Attending, including you</span>
               <select name="guestsCount" defaultValue="1" className={`${fieldClass} bg-[var(--paper)]`} style={fieldStyle}>
                 {Array.from({ length: settings.maxPartySize }, (_, i) => i + 1).map((count) => (
                   <option key={count} value={count}>
@@ -149,7 +149,7 @@ export function RsvpForm({
           )}
           {settings.askMeal && (
             <label className="block">
-              <span className={labelClass}>Meal</span>
+              <span className={`${labelClass} block min-h-10`}>Meal</span>
               <select name="meal" className={`${fieldClass} bg-[var(--paper)]`} style={fieldStyle}>
                 {MEALS.map((meal) => (
                   <option key={meal.value} value={meal.value}>
