@@ -46,7 +46,7 @@ create table if not exists public.orders (
   amount_cents integer not null,
   currency text not null default 'cad',
   status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'expired')),
-  provider text not null check (provider in ('stripe', 'test', 'etsy')),
+  provider text not null check (provider in ('stripe', 'paypal', 'test', 'etsy')),
   stripe_session_id text unique,
   etsy_receipt_id text unique,
   created_at timestamptz not null default now(),

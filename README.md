@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Payments
 
-Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout is unavailable for customers. Set `OWNER_EMAILS` to the studio owner's sign-in email, or several emails separated by commas. Those accounts can publish an invitation without paying, then share `/i/{slug}` with guests. Optionally set `NEXT_PUBLIC_SITE_URL` for return URLs.
+Set `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` to take payment with PayPal in Canadian dollars. Set `PAYPAL_ENV=sandbox` for test payments, and `NEXT_PUBLIC_SITE_URL` for the return address. Run `supabase/migrations/005_paypal.sql` on a database created before PayPal. Set `OWNER_EMAILS` to the studio owner's sign-in email, or several emails separated by commas. Those accounts can publish an invitation without paying, then share `/i/{slug}` with guests.
 
 ## Data (Supabase)
 
