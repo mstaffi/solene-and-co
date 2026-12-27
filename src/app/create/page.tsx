@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/storefront/SiteFooter";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { getCurrentUser } from "@/lib/auth";
 import { getOwnedInvitation } from "@/lib/invitations";
+import { isSiteOwner } from "@/lib/owner";
 import { DEFAULT_TEMPLATE_ID, DESIGN_COOKIE, getTemplate } from "@/lib/templates";
 
 export const metadata: Metadata = {
@@ -105,6 +106,7 @@ async function CreateFlow({ searchParams }: Pick<PageProps<"/create">, "searchPa
           invitationId={existing?.id}
           status={existing?.status}
           paid={Boolean(existing?.plan)}
+          ownerAccess={isSiteOwner(user.email)}
           slug={existing?.slug}
         />
       </div>

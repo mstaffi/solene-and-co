@@ -6,10 +6,10 @@ import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
 import { SharePanel } from "../SharePanel";
-import { calendarLink, dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
+import { CalendarButton } from "../CalendarButton";
+import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
 import { Parallax, ScrollLine, useSectionProgress } from "../motion/Parallax";
-import { RevealTile, useRevealSet } from "../motion/RevealTile";
 import { DateCard } from "../motion/DateCard";
 import { GOLD } from "../motion/ScratchReveal";
 import { Drift, Flourish, WaxSeal } from "../motion/ornaments";
@@ -29,10 +29,10 @@ function Corner({ color, className }: { color: string; className: string }) {
 
 function Chapter({ numeral, title, gold, children }: { numeral: string; title: string; gold: string; children: React.ReactNode }) {
   return (
-    <section className="px-6 py-16 sm:px-10">
-      <div className="mb-10 text-center">
+    <section className="scroll-mt-16 px-5 py-14 sm:px-10 sm:py-16">
+      <div className="mb-9 text-center sm:mb-10">
         <motion.p
-          className="font-italiana text-2xl"
+          className="font-italiana text-[1.65rem] tracking-[0.08em]"
           style={{ color: gold }}
           initial={{ opacity: 0, scale: 0.7 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -41,7 +41,7 @@ function Chapter({ numeral, title, gold, children }: { numeral: string; title: s
         >
           {numeral}
         </motion.p>
-        <AnimatedText as="h2" text={title} by="letter" effect="ink" stagger={0.03} className="mt-2 font-display text-3xl sm:text-4xl" />
+        <AnimatedText as="h2" text={title} by="letter" effect="ink" stagger={0.03} className="mt-2 font-display text-[1.85rem] leading-tight sm:text-4xl" />
         <Flourish color={gold} className="mx-auto mt-4 h-5 w-36" delay={0.3} />
       </div>
       {children}
@@ -49,7 +49,7 @@ function Chapter({ numeral, title, gold, children }: { numeral: string; title: s
   );
 }
 
-const outline = "inline-block border px-6 py-3 font-sans text-[10px] uppercase tracking-[0.26em] transition hover:bg-[var(--panel)]";
+const outline = "inline-flex min-h-11 items-center justify-center border px-6 py-3 font-sans text-[10px] uppercase tracking-[0.24em] transition hover:bg-[var(--panel)]";
 
 export function ChateauScene({ template, content, theme, mode, slug, nameClass, closed }: SceneProps) {
   const gold = theme.line;
@@ -58,13 +58,10 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
   const monogram = initials(content);
   const links = mapLinks(content);
   const parts = dateParts(content.eventDate);
-  const photos = content.photos.slice(0, 6);
-  const tiles = useRevealSet();
   const [dateShown, setDateShown] = useState(false);
-  const [portraitShown, setPortraitShown] = useState(false);
   const [timelineRef, timelineProgress] = useSectionProgress(["start 0.85", "end 0.6"]);
   const longestName = Math.max(content.couple.first.length, content.couple.second.length);
-  const heroNameSize = longestName > 18 ? "text-3xl sm:text-4xl" : longestName > 11 ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl";
+  const heroNameSize = longestName > 18 ? "text-[2rem] sm:text-4xl" : longestName > 11 ? "text-[2.35rem] sm:text-5xl" : "text-5xl sm:text-6xl";
 
   const chapters: { title: string; body: React.ReactNode }[] = [];
 
@@ -81,9 +78,9 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           className="mx-auto w-64 sm:w-72"
           onReveal={() => setDateShown(true)}
         >
-          <p className="font-sans text-[10px] uppercase tracking-[0.32em] text-[var(--muted)]">{parts?.weekday}</p>
+          <p className="font-serif text-sm uppercase tracking-[0.28em] text-[var(--muted)]">{parts?.weekday}</p>
           <p className="mt-1 font-display text-6xl leading-none">{parts?.day ?? content.eventDate}</p>
-          <p className="mt-2 font-italiana text-xl tracking-[0.12em]" style={{ color: gold }}>
+          <p className="mt-2 font-serif text-[1.65rem] font-semibold leading-none tracking-[0.06em]" style={{ color: "#7A5A28" }}>
             {parts ? `${parts.month} ${parts.year}` : ""}
           </p>
           <p className="mt-1 font-serif text-lg italic text-[var(--muted)]">at {formatTime(content.eventTime)}</p>
@@ -97,9 +94,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
                 </div>
               )}
               {features.calendar && (
-                <a href={calendarLink(content)} target="_blank" rel="noopener noreferrer" className={`${outline} mt-8`} style={{ borderColor: gold }}>
-                  Add to calendar
-                </a>
+                <CalendarButton content={content} className={`${outline} mt-8`} style={{ borderColor: gold }} />
               )}
             </motion.div>
           )}
@@ -114,10 +109,10 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
       body: (
         <div>
           {art?.story && (
-            <div className="relative -mx-6 h-56 overflow-hidden sm:-mx-10 sm:h-72">
-              <Parallax speed={0.16} className="absolute inset-x-0 -inset-y-[18%]">
+            <div className="relative -mx-5 h-64 overflow-hidden sm:-mx-10 sm:h-80">
+              <Parallax speed={0.16} className="absolute inset-x-0 -inset-y-[14%]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={art.story} alt="" className="h-full w-full object-cover" />
+                <img src={art.story} alt="" className="chateau-painting h-full w-full object-cover object-[50%_45%]" />
               </Parallax>
               <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, var(--paper) 0%, transparent 22%, transparent 78%, var(--paper) 100%)" }} />
             </div>
@@ -126,27 +121,16 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
             <AnimatedText
               text={content.description}
               stagger={0.018}
-              className="mx-auto mt-10 max-w-md whitespace-pre-line text-center font-serif text-xl leading-8 text-[var(--muted)]"
+              className="mx-auto mt-10 max-w-md whitespace-pre-line px-1 text-center font-serif text-[1.35rem] leading-8 text-[var(--muted)] sm:text-xl"
             />
           )}
           {content.heroImage && (
             <div className="mx-auto mt-12 w-[min(78%,340px)]">
               <div className="rounded-t-[999px] border p-2" style={{ borderColor: gold }}>
-                <RevealTile
-                  revealed={portraitShown}
-                  onToggle={() => setPortraitShown((value) => !value)}
-                  label="the portrait"
-                  className="aspect-[3/4] w-full rounded-t-[999px]"
-                  cover={
-                    <span className="flex h-full w-full flex-col items-center justify-center gap-4" style={{ background: "linear-gradient(180deg, var(--panel), var(--paper))" }}>
-                      <WaxSeal color={theme.accent} initials={monogram} className="h-20 w-20" />
-                      <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">Lift the veil</span>
-                    </span>
-                  }
-                >
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-t-[999px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={content.heroImage} alt={`Portrait of ${firstNames(content)}`} className="h-full w-full object-cover" />
-                </RevealTile>
+                </div>
               </div>
             </div>
           )}
@@ -197,58 +181,15 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
                 <span className="absolute -left-[41px] top-1 flex h-5 w-5 rotate-45 items-center justify-center border bg-[var(--paper)]" style={{ borderColor: gold }}>
                   <span className="h-1.5 w-1.5" style={{ background: gold }} />
                 </span>
-                <p className="font-sans text-[11px] uppercase tracking-[0.24em]" style={{ color: gold }}>
+                <p className="font-serif text-sm uppercase tracking-[0.22em]" style={{ color: gold }}>
                   {item.time}
                 </p>
-                <p className="mt-1 font-display text-2xl">{item.title}</p>
-                {item.location && <p className="font-sans text-xs uppercase tracking-[0.16em] text-[var(--muted)]">{item.location}</p>}
+                <p className="mt-1 font-display text-2xl leading-snug">{item.title}</p>
+                {item.location && <p className="mt-1 font-serif text-base italic text-[var(--muted)]">{item.location}</p>}
                 {item.detail && <p className="font-serif text-lg italic text-[var(--muted)]">{item.detail}</p>}
               </motion.li>
             ))}
           </ol>
-        </div>
-      ),
-    });
-  }
-
-  if (features.gallery && photos.length > 0) {
-    chapters.push({
-      title: "Moments",
-      body: (
-        <div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {photos.map((photo, i) => {
-              const wide = photos.length % 2 === 1 && i === photos.length - 1;
-              return (
-                <div key={photo + i} className={`rounded-t-[999px] border p-1.5 ${wide ? "col-span-2 mx-auto w-1/2" : ""}`} style={{ borderColor: `${gold}aa` }}>
-                  <RevealTile
-                    revealed={tiles.revealed.has(i)}
-                    onToggle={() => tiles.toggle(i)}
-                    label={`photograph ${i + 1}`}
-                    className="aspect-[3/4] w-full rounded-t-[999px]"
-                    cover={
-                      <span className="flex h-full w-full flex-col items-center justify-center gap-2" style={{ background: "linear-gradient(180deg, var(--panel), var(--paper))" }}>
-                        <span className="font-italiana text-3xl" style={{ color: gold }}>
-                          {NUMERALS[i]}
-                        </span>
-                        <span className="font-sans text-[9px] uppercase tracking-[0.28em] text-[var(--muted)]">Tap to reveal</span>
-                      </span>
-                    }
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo} alt={`Photograph ${i + 1}`} className="h-full w-full object-cover" />
-                  </RevealTile>
-                </div>
-              );
-            })}
-          </div>
-          {tiles.revealed.size < photos.length && (
-            <div className="mt-8 text-center">
-              <button type="button" onClick={() => tiles.all(photos.length)} className={outline} style={{ borderColor: gold }}>
-                Reveal every moment
-              </button>
-            </div>
-          )}
         </div>
       ),
     });
@@ -259,7 +200,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
     body: (
       <div className="text-center">
         <AnimatedText as="h3" text={content.venue.name} className="font-display text-4xl" />
-        <p className="mt-3 font-serif text-lg text-[var(--muted)]">
+        <p className="mx-auto mt-3 max-w-sm font-serif text-lg leading-7 text-[var(--muted)]">
           {content.venue.address}
           {content.venue.address && content.venue.city && <br />}
           {content.venue.city}
@@ -297,11 +238,11 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
 
   return (
     <div className="relative" style={{ background: theme.stage }}>
-      <div className="mx-auto max-w-[640px] bg-[var(--paper)] shadow-[0_0_90px_rgba(80,60,30,0.14)]">
+      <div className="chateau-sheet mx-auto max-w-[640px] shadow-[0_0_90px_rgba(80,60,30,0.14)] sm:border sm:border-[color-mix(in_srgb,var(--line)_45%,transparent)]">
         <header className="relative overflow-hidden">
           <motion.div
             aria-hidden
-            className="absolute inset-x-[5%] bottom-[2%] top-[1.5%] z-10 rounded-t-[999px] border"
+            className="absolute inset-x-[4.5%] bottom-[2%] top-[1.5%] z-10 rounded-t-[999px] border sm:inset-x-[5%]"
             style={{ borderColor: gold }}
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -309,26 +250,54 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           >
             <span className="absolute inset-[6px] rounded-t-[999px] border" style={{ borderColor: `${gold}77` }} />
           </motion.div>
-          <div className="relative z-10 px-12 pt-20 text-center sm:pt-24">
+          <div className="relative z-10 px-11 pt-[5.25rem] text-center sm:px-16 sm:pt-28">
             {content.greeting && (
-              <AnimatedText text={content.greeting} onView={false} delay={0.2} className="font-sans text-[10px] uppercase tracking-[0.38em] text-[var(--muted)]" />
+              <motion.p
+                className="mx-auto max-w-[15.75rem] font-serif text-[10px] uppercase leading-5 tracking-[0.11em] text-[var(--muted)] sm:max-w-[20rem] sm:text-[11px] sm:tracking-[0.14em]"
+                style={{ paddingRight: "0.11em" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+              >
+                {content.greeting}
+              </motion.p>
             )}
-            <AnimatedText as="h1" text={content.couple.first} by="letter" effect="ink" onView={false} delay={0.5} className={`${nameClass} ${heroNameSize} mt-3 leading-[1.1]`} />
+            <motion.h1
+              className={`${nameClass} ${heroNameSize} mt-4 leading-[1.15]`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.05, delay: 0.12, ease: [0.22, 0.61, 0.36, 1] }}
+            >
+              {content.couple.first}
+            </motion.h1>
             {content.couple.second && (
               <>
-                <motion.p className="font-serif text-2xl italic leading-none" style={{ color: gold }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
+                <motion.p
+                  className="my-1 font-serif text-2xl italic leading-none"
+                  style={{ color: gold }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.8, delay: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
+                >
                   &amp;
                 </motion.p>
-                <AnimatedText as="h1" text={content.couple.second} by="letter" effect="ink" onView={false} delay={1.3} className={`${nameClass} ${heroNameSize} leading-[1.1]`} />
+                <motion.h1
+                  className={`${nameClass} ${heroNameSize} leading-[1.15]`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.05, delay: 0.36, ease: [0.22, 0.61, 0.36, 1] }}
+                >
+                  {content.couple.second}
+                </motion.h1>
               </>
             )}
-            <Flourish color={gold} className="mx-auto mt-3 h-5 w-36" delay={1.6} />
+            <Flourish color={gold} className="mx-auto mt-4 h-5 w-36" delay={0.7} />
           </div>
           {art?.backdrop && (
             <div className="relative -mt-4 overflow-hidden">
               <Parallax speed={0.1} className="relative aspect-[3/4] w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={art.backdrop} alt="" className="h-full w-full scale-[1.12] object-cover" />
+                <img src={art.backdrop} alt="" className="chateau-painting h-full w-full scale-[1.08] object-cover object-[50%_42%]" />
               </Parallax>
               <div
                 className="absolute inset-0"
@@ -339,9 +308,9 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           <Drift kind="petal" colors={["#F2B8B5", "#F6CDB8", "#EAA8B4", "#FBE3D6"]} count={16} />
         </header>
 
-        <section className="px-6 pt-6 sm:px-10">
+        <section className="px-4 pt-7 sm:px-10">
           <motion.div
-            className="relative px-6 py-12 text-center sm:px-10"
+            className="relative px-5 py-11 text-center sm:px-10 sm:py-12"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -354,12 +323,16 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
             <Corner color={gold} className="bottom-2 right-2 rotate-180" />
             <Corner color={gold} className="bottom-2 left-2 -rotate-90" />
             {content.announcement && (
-              <AnimatedText text={content.announcement} stagger={0.04} className="mx-auto max-w-sm font-serif text-2xl leading-9" />
+              <AnimatedText text={content.announcement} stagger={0.04} className="mx-auto max-w-sm font-serif text-[1.45rem] leading-8 sm:text-2xl sm:leading-9" />
             )}
-            <p className="mt-6 font-sans text-[10px] uppercase tracking-[0.3em]" style={{ color: gold }}>
+            <p className="mt-6 font-serif text-[13px] uppercase tracking-[0.18em] sm:tracking-[0.22em]" style={{ color: gold }}>
               {content.venue.name}
-              {content.venue.city && ` · ${content.venue.city}`}
             </p>
+            {content.venue.city && (
+              <p className="mt-1 font-serif text-[13px] uppercase tracking-[0.16em]" style={{ color: gold }}>
+                {content.venue.city}
+              </p>
+            )}
           </motion.div>
         </section>
 
@@ -375,7 +348,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
           </section>
         )}
 
-        <footer className="px-6 pb-24 pt-6 text-center">
+        <footer className="px-6 pb-28 pt-6 text-center">
           <Flourish color={gold} className="mx-auto h-5 w-40" />
           <p className={`${nameClass} mt-4 text-4xl`} style={{ color: theme.accent }}>
             {firstNames(content)}

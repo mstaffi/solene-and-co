@@ -1,4 +1,3 @@
-import { EVENT_TYPES } from "@/lib/options";
 import type { InvitationContent } from "@/lib/types";
 
 export function formatLongDate(value: string) {
@@ -30,22 +29,6 @@ export function formatTime(value: string) {
   const suffix = hours >= 12 ? "pm" : "am";
   const hour12 = hours % 12 === 0 ? 12 : hours % 12;
   return `${hour12}:${String(minutes ?? 0).padStart(2, "0")} ${suffix}`;
-}
-
-export function calendarLink(content: InvitationContent) {
-  const start = `${content.eventDate.replaceAll("-", "")}T${content.eventTime.replace(":", "")}00`;
-  const endDate = new Date(`${content.eventDate}T${content.eventTime}:00`);
-  endDate.setHours(endDate.getHours() + 6);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const end = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
-  const names = [content.couple.first, content.couple.second].filter(Boolean).join(" & ");
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: `${EVENT_TYPES[content.eventType].calendar} ${names}`,
-    dates: `${start}/${end}`,
-    location: [content.venue.name, content.venue.address, content.venue.city].filter(Boolean).join(", "),
-  });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export function mapLinks(content: InvitationContent) {

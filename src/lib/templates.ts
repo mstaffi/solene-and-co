@@ -77,13 +77,13 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
     nameFont: "script",
     theme: {
       paper: "#FBF7F0",
-      ink: "#2F2A26",
-      muted: "#7A6C5E",
+      ink: "#2C261F",
+      muted: "#6E5F52",
       line: "#B8914E",
       accent: "#8E3B46",
-      panel: "#F3EADC",
-      stage: "#EFE5D6",
-      stageInk: "#2F2A26",
+      panel: "#F6EFE4",
+      stage: "#EFE4D4",
+      stageInk: "#2C261F",
     },
     music: {
       title: "Château Waltz",

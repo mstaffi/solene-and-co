@@ -6,7 +6,8 @@ import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
 import { SharePanel } from "../SharePanel";
-import { calendarLink, dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
+import { CalendarButton } from "../CalendarButton";
+import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
 import { DateCard } from "../motion/DateCard";
 import { Parallax } from "../motion/Parallax";
@@ -169,9 +170,7 @@ export function CelebrationScene({ template, content, theme, mode, slug, nameCla
                   </div>
                 )}
                 {features.calendar && (
-                  <a href={calendarLink(content)} target="_blank" rel="noopener noreferrer" className={`${pill} mt-8 text-[var(--paper)]`} style={{ background: theme.accent }}>
-                    Add to calendar
-                  </a>
+                  <CalendarButton content={content} className={`${pill} mt-8 text-[var(--paper)]`} style={{ background: theme.accent }} />
                 )}
               </motion.div>
             )}

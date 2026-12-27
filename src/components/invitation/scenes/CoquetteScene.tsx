@@ -6,7 +6,8 @@ import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
 import { SharePanel } from "../SharePanel";
-import { calendarLink, dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
+import { CalendarButton } from "../CalendarButton";
+import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
 import { RevealTile, useRevealSet } from "../motion/RevealTile";
 import { DateCard } from "../motion/DateCard";
@@ -174,9 +175,7 @@ export function CoquetteScene({ template, content, theme, mode, slug, nameClass,
                   </div>
                 )}
                 {features.calendar && (
-                  <a href={calendarLink(content)} target="_blank" rel="noopener noreferrer" className={`${pill} mt-6`} style={{ background: rose, color: "#fff" }}>
-                    Add to calendar
-                  </a>
+                  <CalendarButton content={content} className={`${pill} mt-6`} style={{ background: rose, color: "#fff" }} />
                 )}
               </motion.div>
             )}

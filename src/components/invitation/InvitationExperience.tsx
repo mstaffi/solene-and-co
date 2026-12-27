@@ -9,7 +9,8 @@ import { musicFor } from "@/lib/templates";
 import type { InvitationContent, NameFont, OpeningStyle, SceneStyle, TemplateConfig } from "@/lib/types";
 import { Countdown } from "./Countdown";
 import { EventList, VideoFrame } from "./EventsAndVideo";
-import { calendarLink, formatLongDate, formatTime } from "./format";
+import { CalendarButton } from "./CalendarButton";
+import { formatLongDate, formatTime } from "./format";
 import { DateCard } from "./motion/DateCard";
 import { ScrollRootContext } from "./motion/Parallax";
 import { OPENINGS } from "./openings";
@@ -137,9 +138,13 @@ export function InvitationExperience({
 
   function startMusic() {
     if (!content.musicEnabled || playing) return;
-    playerRef.current ??= new AmbientPlayer();
-    playerRef.current.start(music);
-    setPlaying(true);
+    try {
+      playerRef.current ??= new AmbientPlayer();
+      playerRef.current.start(music);
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
   }
 
   function toggleMusic() {
@@ -198,7 +203,12 @@ export function InvitationExperience({
             />
           </motion.div>
         ) : Scene ? (
-          <motion.article key="scene" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9 }}>
+          <motion.article
+            key="scene"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: template.id === "royal-chateau" ? 0.8 : 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+          >
             <Scene
               template={template}
               content={content}
@@ -294,15 +304,11 @@ export function InvitationExperience({
                   </div>
                 )}
                 {features.calendar && (
-                  <a
-                    href={calendarLink(content)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <CalendarButton
+                    content={content}
                     className="mt-8 inline-block border px-5 py-3 font-sans text-[10px] uppercase tracking-[0.24em]"
                     style={{ borderColor: "var(--line)" }}
-                  >
-                    Add to calendar
-                  </a>
+                  />
                 )}
               </Reveal>
 
