@@ -79,12 +79,20 @@ export const DEFAULT_FEATURES: InvitationFeatures = {
   scratch: false,
 };
 
+/** A reply can include the guest and one person they bring. */
+export const MAX_PARTY_SIZE = 2;
+
 export const DEFAULT_RSVP: RsvpSettings = {
   deadline: "",
-  maxPartySize: 2,
+  maxPartySize: MAX_PARTY_SIZE,
   askMeal: true,
   askDietary: true,
 };
+
+export function clampPartySize(value: number) {
+  if (!Number.isFinite(value)) return DEFAULT_RSVP.maxPartySize;
+  return Math.min(MAX_PARTY_SIZE, Math.max(1, Math.round(value)));
+}
 
 export function displayNames(couple: { first: string; second: string }, short = false) {
   return [couple.first, couple.second]

@@ -611,9 +611,8 @@ export function InvitationEditor({
                         onChange={(event) => updateRsvp({ maxPartySize: Number(event.target.value) })}
                         className={inputClass}
                       >
-                        {Array.from({ length: 10 }, (_, i) => i + 1).map((count) => (
-                          <option key={count} value={count}>{count === 1 ? "1 · guest only" : `${count} people`}</option>
-                        ))}
+                        <option value={1}>1 · guest only</option>
+                        <option value={2}>2 · guest and one more</option>
                       </select>
                     </label>
                   </div>

@@ -133,6 +133,13 @@ export function RsvpForm({
         </div>
       </fieldset>
 
+      {coming && (
+        <p className="font-serif text-lg leading-relaxed text-[var(--muted)]">
+          Kindly include everyone who will attend in this reply. We look forward to welcoming those who have
+          responded, and we are unable to receive guests who have not been included.
+        </p>
+      )}
+
       {coming && (settings.maxPartySize > 1 || settings.askMeal) && (
         <div className="grid grid-cols-2 gap-4">
           {settings.maxPartySize > 1 && (
