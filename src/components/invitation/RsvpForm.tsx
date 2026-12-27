@@ -59,7 +59,6 @@ export function RsvpForm({
           attending,
           guestsCount: Number(form.get("guestsCount") ?? 1),
           meal: form.get("meal"),
-          dietary: form.get("dietary"),
           message: form.get("message"),
         }),
       });
@@ -196,13 +195,6 @@ export function RsvpForm({
             </label>
           )}
         </div>
-      )}
-
-      {coming && settings.askDietary && (
-        <label className="block">
-          <span className={labelClass}>Dietary requirements or allergies</span>
-          <input name="dietary" maxLength={300} placeholder="e.g. nut allergy, gluten free" className={fieldClass} style={fieldStyle} />
-        </label>
       )}
 
       <label className="block">

@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       attending,
       guestsCount: coming ? Math.min(partyLimit, Math.max(1, requested)) : 0,
       meal: coming && settings.askMeal ? MEALS.find((meal) => meal.value === body.meal)?.value ?? "standard" : null,
-      dietary: coming && settings.askDietary ? text(body.dietary, 300) : "",
+      dietary: "",
       message: text(body.message, 1000),
     });
     return NextResponse.json({ id: record.id });
