@@ -194,7 +194,15 @@ export type Guest = {
   name: string;
   email: string;
   partySize: number;
+  inviteCode: string;
   createdAt: string;
+};
+
+/** The guest a private invitation link belongs to. */
+export type GuestInvite = {
+  code: string;
+  name: string;
+  partySize: number;
 };
 
 export type User = {

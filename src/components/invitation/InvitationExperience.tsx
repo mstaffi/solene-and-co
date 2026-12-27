@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AmbientPlayer } from "@/lib/music";
 import { rsvpClosed } from "@/lib/options";
 import { musicFor } from "@/lib/templates";
-import type { InvitationContent, NameFont, OpeningStyle, SceneStyle, TemplateConfig } from "@/lib/types";
+import type { GuestInvite, InvitationContent, NameFont, OpeningStyle, SceneStyle, TemplateConfig } from "@/lib/types";
 import { Countdown } from "./Countdown";
 import { EventList, VideoFrame } from "./EventsAndVideo";
 import { CalendarButton } from "./CalendarButton";
@@ -22,7 +22,6 @@ import { CoquetteScene } from "./scenes/CoquetteScene";
 import { EditorialScene } from "./scenes/EditorialScene";
 import { HolidayScene } from "./scenes/HolidayScene";
 import type { SceneProps } from "./scenes/shared";
-import { SharePanel } from "./SharePanel";
 
 export type ExperienceMode = "demo" | "preview" | "live";
 
@@ -105,6 +104,8 @@ export function InvitationExperience({
   content,
   mode,
   slug,
+  invite,
+  hostView = false,
   frame = "screen",
   topBar,
 }: {
@@ -112,6 +113,8 @@ export function InvitationExperience({
   content: InvitationContent;
   mode: ExperienceMode;
   slug?: string;
+  invite?: GuestInvite;
+  hostView?: boolean;
   frame?: "screen" | "contained";
   topBar?: React.ReactNode;
 }) {
@@ -215,6 +218,8 @@ export function InvitationExperience({
               theme={theme}
               mode={mode}
               slug={slug}
+              invite={invite}
+              hostView={hostView}
               nameClass={nameClass}
               closed={closed}
             />
@@ -408,17 +413,9 @@ export function InvitationExperience({
                         ? `Kindly reply by ${formatLongDate(content.rsvp.deadline)}.`
                         : "We would be honoured to save you a seat."}
                   </p>
-                  {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} />}
-                </Reveal>
-              )}
-
-              {mode === "live" && slug && (
-                <Reveal
-                  className="mt-20 border-t pt-12"
-                  style={{ borderColor: "color-mix(in srgb, var(--line) 45%, transparent)" }}
-                >
-                  <SectionLabel>Share</SectionLabel>
-                  <SharePanel path={`/i/${slug}`} dark={theme.ink} />
+                  {!closed && (
+                    <RsvpForm mode={mode} slug={slug} settings={content.rsvp} invite={invite} hostView={hostView} />
+                  )}
                 </Reveal>
               )}
 

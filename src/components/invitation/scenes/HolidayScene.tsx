@@ -6,7 +6,6 @@ import type { HolidayStyle } from "@/lib/types";
 import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
-import { SharePanel } from "../SharePanel";
 import { CalendarButton } from "../CalendarButton";
 import { dateParts, firstNames, formatLongDate, formatTime, mapLinks, rsvpLine } from "../format";
 import { Bauble, GiftBox, LightString, Pearls, RibbonDivider, Snowfall, Snowflake, tartan } from "../holiday/ornaments";
@@ -190,7 +189,7 @@ function Portrait({ src, frame, gold, stage }: { src: string; frame: (typeof LOO
 
 const pill = "inline-flex min-h-11 items-center justify-center px-6 font-sans text-[10px] uppercase tracking-[0.24em]";
 
-export function HolidayScene({ template, content, theme, mode, slug, nameClass, closed }: SceneProps) {
+export function HolidayScene({ template, content, theme, mode, slug, invite, hostView, nameClass, closed }: SceneProps) {
   const style: HolidayStyle = template.holiday ?? "noel";
   const look = LOOK[style];
   const { features } = content;
@@ -440,13 +439,7 @@ export function HolidayScene({ template, content, theme, mode, slug, nameClass, 
         <section className="px-5 pb-16 sm:px-8">
           <h2 className="mb-3 text-center font-display text-3xl">Kindly reply</h2>
           <p className="mb-8 text-center font-serif text-lg text-[var(--muted)]">{rsvpLine(content, closed)}</p>
-          {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} />}
-        </section>
-      )}
-
-      {mode === "live" && slug && (
-        <section className="border-t px-5 py-12 sm:px-8" style={{ borderColor: "color-mix(in srgb, var(--line) 45%, transparent)" }}>
-          <SharePanel path={`/i/${slug}`} dark={theme.ink} />
+          {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} invite={invite} hostView={hostView} />}
         </section>
       )}
 

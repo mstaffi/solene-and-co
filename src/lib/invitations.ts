@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { normalizeContent } from "./content";
 import { check, db, required } from "./db";
+import { normalizeInviteCode } from "./invite";
 import type { Guest, Invitation, InvitationContent, Order, Plan, Rsvp } from "./types";
 
 type InvitationRow = {
@@ -49,6 +50,7 @@ type GuestRow = {
   name: string;
   email: string;
   party_size: number;
+  invite_code: string | null;
   created_at: string;
 };
 
@@ -105,8 +107,30 @@ function toGuest(row: GuestRow): Guest {
     name: row.name,
     email: row.email,
     partySize: row.party_size,
+    inviteCode: row.invite_code ?? "",
     createdAt: row.created_at,
   };
+}
+
+function newInviteCode() {
+  return randomBytes(16).toString("hex");
+}
+
+async function withInviteCode(row: GuestRow): Promise<GuestRow> {
+  if (normalizeInviteCode(row.invite_code)) return row;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const invite_code = newInviteCode();
+    const updated = check(
+      await db()
+        .from("guests")
+        .update({ invite_code })
+        .eq("id", row.id)
+        .select("*")
+        .maybeSingle<GuestRow>(),
+    );
+    if (updated?.invite_code) return updated;
+  }
+  throw new Error("Could not create a private invitation link.");
 }
 
 const UNIQUE_VIOLATION = "23505";
@@ -397,12 +421,28 @@ export async function listGuests(invitationId: string) {
       .order("created_at", { ascending: true })
       .returns<GuestRow[]>(),
   );
-  return rows.map(toGuest);
+  const guests = [];
+  for (const row of rows) guests.push(toGuest(await withInviteCode(row)));
+  return guests;
+}
+
+export async function getGuestByInvite(invitationId: string, inviteCode: string) {
+  const code = normalizeInviteCode(inviteCode);
+  if (!code) return null;
+  const row = check(
+    await db()
+      .from("guests")
+      .select("*")
+      .eq("invitation_id", invitationId)
+      .eq("invite_code", code)
+      .maybeSingle<GuestRow>(),
+  );
+  return row ? toGuest(row) : null;
 }
 
 export async function addGuest(guest: { invitationId: string; ownerId: string; name: string; email: string; partySize: number }) {
-  required(
-    await db()
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const result = await db()
       .from("guests")
       .insert({
         invitation_id: guest.invitationId,
@@ -410,10 +450,14 @@ export async function addGuest(guest: { invitationId: string; ownerId: string; n
         name: guest.name,
         email: guest.email,
         party_size: guest.partySize,
+        invite_code: newInviteCode(),
       })
       .select("id")
-      .single(),
-  );
+      .single();
+    if (!result.error) return;
+    if (result.error.code !== UNIQUE_VIOLATION) throw new Error(result.error.message);
+  }
+  throw new Error("Could not create a private invitation link.");
 }
 
 export async function removeGuest(guestId: string, invitationId: string, ownerId: string) {

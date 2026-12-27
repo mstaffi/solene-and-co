@@ -74,6 +74,7 @@ create table if not exists public.guests (
   name text not null,
   email text not null default '',
   party_size integer not null default 1 check (party_size between 1 and 10),
+  invite_code text not null unique,
   created_at timestamptz not null default now()
 );
 create index if not exists guests_invitation_idx on public.guests (invitation_id);

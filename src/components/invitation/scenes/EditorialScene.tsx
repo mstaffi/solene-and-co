@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
-import { SharePanel } from "../SharePanel";
 import { CalendarButton } from "../CalendarButton";
 import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
@@ -51,7 +50,7 @@ export function editorialNameSize(first: string, second: string) {
 const button =
   "inline-block border px-6 py-3 font-sans text-[10px] uppercase tracking-[0.26em] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]";
 
-export function EditorialScene({ template, content, theme, mode, slug, nameClass, closed }: SceneProps) {
+export function EditorialScene({ template, content, theme, mode, slug, invite, hostView, nameClass, closed }: SceneProps) {
   const { features } = content;
   const parts = dateParts(content.eventDate);
   const links = mapLinks(content);
@@ -223,7 +222,7 @@ export function EditorialScene({ template, content, theme, mode, slug, nameClass
       body: (
         <div>
           <p className="mb-8 font-serif text-xl italic text-[var(--muted)]">{rsvpLine(content, closed)}</p>
-          {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} />}
+          {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} invite={invite} hostView={hostView} />}
         </div>
       ),
     });
@@ -293,12 +292,6 @@ export function EditorialScene({ template, content, theme, mode, slug, nameClass
             {section.body}
           </Section>
         ))}
-
-        {mode === "live" && slug && (
-          <section className="border-t px-6 py-12 sm:px-10" style={{ borderColor: "var(--ink)" }}>
-            <SharePanel path={`/i/${slug}`} dark={theme.ink} />
-          </section>
-        )}
 
         <footer className="border-t px-6 pb-24 pt-10 sm:px-10" style={{ borderColor: "var(--ink)" }}>
           <p className={`${nameClass} text-[min(12cqw,5rem)] uppercase leading-none tracking-[-0.02em]`}>{firstNames(content)}</p>

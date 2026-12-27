@@ -86,7 +86,7 @@ export const DEFAULT_RSVP: RsvpSettings = {
   deadline: "",
   maxPartySize: MAX_PARTY_SIZE,
   askMeal: true,
-  askDietary: true,
+  askDietary: false,
 };
 
 export function clampPartySize(value: number) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { addRsvp, getPublishedInvitation } from "@/lib/invitations";
+import { addRsvp, getGuestByInvite, getPublishedInvitation } from "@/lib/invitations";
+import { normalizeInviteCode } from "@/lib/invite";
 import { MEALS, clampPartySize, rsvpClosed } from "@/lib/options";
 
 function text(value: unknown, max: number) {
@@ -9,9 +10,11 @@ function text(value: unknown, max: number) {
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const slug = text(body?.slug, 120);
-  const guestName = text(body?.guestName, 120);
+  const invite = normalizeInviteCode(body?.invite);
   if (!slug) return NextResponse.json({ error: "Missing invitation." }, { status: 400 });
-  if (!guestName) return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
+  if (!invite) {
+    return NextResponse.json({ error: "Please reply from the personal link that was sent to you." }, { status: 403 });
+  }
   if (body?.attending !== "yes" && body?.attending !== "no") {
     return NextResponse.json({ error: "Please tell us whether you will attend." }, { status: 400 });
   }
@@ -19,6 +22,10 @@ export async function POST(request: Request) {
   const invitation = await getPublishedInvitation(slug);
   if (!invitation || !invitation.content.rsvpEnabled) {
     return NextResponse.json({ error: "This invitation is not accepting replies." }, { status: 404 });
+  }
+  const guest = await getGuestByInvite(invitation.id, invite);
+  if (!guest) {
+    return NextResponse.json({ error: "This link is not on the guest list." }, { status: 403 });
   }
   const settings = invitation.content.rsvp;
   if (rsvpClosed(settings)) {
@@ -28,15 +35,16 @@ export async function POST(request: Request) {
   const attending = body.attending;
   const coming = attending === "yes";
   const requested = Math.round(Number(body.guestsCount) || 1);
+  const partyLimit = Math.min(clampPartySize(settings.maxPartySize), clampPartySize(guest.partySize));
 
   try {
     const record = await addRsvp({
       invitationId: invitation.id,
-      guestName,
+      guestName: guest.name,
       attending,
-      guestsCount: coming ? Math.min(clampPartySize(settings.maxPartySize), Math.max(1, requested)) : 0,
+      guestsCount: coming ? Math.min(partyLimit, Math.max(1, requested)) : 0,
       meal: coming && settings.askMeal ? MEALS.find((meal) => meal.value === body.meal)?.value ?? "standard" : null,
-      dietary: coming && settings.askDietary ? text(body.dietary, 300) : "",
+      dietary: "",
       message: text(body.message, 1000),
     });
     return NextResponse.json({ id: record.id });

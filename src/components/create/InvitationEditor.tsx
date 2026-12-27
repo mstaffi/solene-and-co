@@ -617,7 +617,6 @@ export function InvitationEditor({
                     </label>
                   </div>
                   <Toggle checked={content.rsvp.askMeal} onChange={(askMeal) => updateRsvp({ askMeal })}>Ask for a meal preference</Toggle>
-                  <Toggle checked={content.rsvp.askDietary} onChange={(askDietary) => updateRsvp({ askDietary })}>Ask about dietary requirements and allergies</Toggle>
                 </>
               )}
             </div>
@@ -638,7 +637,7 @@ export function InvitationEditor({
                   { step: 0, title: "Event", lines: [`${labels.label} · ${displayNames(content.couple)}`, `${content.eventDate} at ${content.eventTime}`, [content.venue.name, content.venue.city].filter(Boolean).join(", ")] },
                   { step: 1, title: "Personalize", lines: [template.name, `${content.photos.length} photos · ${content.musicEnabled ? `music: ${musicFor(template, content).title}` : "no music"}`, `Features: ${(Object.keys(FEATURE_LABELS) as (keyof InvitationFeatures)[]).filter((key) => content.features[key]).map((key) => FEATURE_LABELS[key].toLowerCase()).join(", ") || "none"}`] },
                   { step: 2, title: "Schedule", lines: content.schedule.length ? content.schedule.map((item) => `${item.time} · ${item.title}${item.location ? `, ${item.location}` : ""}`) : ["No schedule"] },
-                  { step: 3, title: "RSVP", lines: content.rsvpEnabled ? [`Reply by ${content.rsvp.deadline || "any time"} · up to ${content.rsvp.maxPartySize} per reply`, [content.rsvp.askMeal && "meal choice", content.rsvp.askDietary && "dietary needs"].filter(Boolean).join(" & ") || "Names and attendance only"] : ["RSVP turned off"] },
+                  { step: 3, title: "RSVP", lines: content.rsvpEnabled ? [`Reply by ${content.rsvp.deadline || "any time"} · up to ${content.rsvp.maxPartySize} per reply`, content.rsvp.askMeal ? "meal choice" : "Names and attendance only"] : ["RSVP turned off"] },
                 ].map((section) => (
                   <div key={section.title} className="border border-line bg-ivory p-4">
                     <div className="flex items-center justify-between">

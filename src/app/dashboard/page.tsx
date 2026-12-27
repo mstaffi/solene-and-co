@@ -82,9 +82,8 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
 
       {published && (
         <div role="status" className="mt-8 border border-lavender bg-lavender/30 px-5 py-4 font-serif text-lg">
-          Your invitation is live at{" "}
-          <Link href={`/i/${published}`} className="underline underline-offset-4">/i/{published}</Link>. Share the link or
-          its QR code from the Guests page.
+          Your invitation is live. Open Guests &amp; RSVPs and send each person their private link. The general address
+          does not open the invitation for guests.
         </div>
       )}
 

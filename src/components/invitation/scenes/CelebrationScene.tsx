@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
-import { SharePanel } from "../SharePanel";
 import { CalendarButton } from "../CalendarButton";
 import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
@@ -70,7 +69,7 @@ function Shower({ id, colors }: { id: number; colors: string[] }) {
 
 const pill = "inline-block rounded-full px-6 py-3 font-sans text-[10px] uppercase tracking-[0.26em] transition";
 
-export function CelebrationScene({ template, content, theme, mode, slug, nameClass, closed }: SceneProps) {
+export function CelebrationScene({ template, content, theme, mode, slug, invite, hostView, nameClass, closed }: SceneProps) {
   const { features } = content;
   const gold = theme.line;
   const parts = dateParts(content.eventDate);
@@ -304,13 +303,7 @@ export function CelebrationScene({ template, content, theme, mode, slug, nameCla
           <section className="px-6 py-16">
             <Heading title="Kindly reply" gold={gold} />
             <p className="mb-8 text-center font-serif text-lg italic text-[var(--muted)]">{rsvpLine(content, closed)}</p>
-            {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} />}
-          </section>
-        )}
-
-        {mode === "live" && slug && (
-          <section className="border-t px-6 py-12" style={{ borderColor: `${gold}66` }}>
-            <SharePanel path={`/i/${slug}`} dark={theme.ink} />
+            {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} invite={invite} hostView={hostView} />}
           </section>
         )}
 

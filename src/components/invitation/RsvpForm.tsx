@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MEALS } from "@/lib/options";
-import type { RsvpSettings } from "@/lib/types";
+import type { GuestInvite, RsvpSettings } from "@/lib/types";
 
 const fieldClass =
   "mt-2 w-full border bg-transparent px-3 py-3 font-sans text-sm outline-none focus:border-[var(--accent)]";
@@ -13,10 +13,14 @@ export function RsvpForm({
   mode,
   slug,
   settings,
+  invite,
+  hostView = false,
 }: {
   mode: "demo" | "preview" | "live";
   slug?: string;
   settings: RsvpSettings;
+  invite?: GuestInvite;
+  hostView?: boolean;
 }) {
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [error, setError] = useState("");
@@ -38,17 +42,23 @@ export function RsvpForm({
       return;
     }
 
+    if (!invite) {
+      setStatus("error");
+      setError("Please reply from the personal link that was sent to you.");
+      return;
+    }
+
     try {
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           slug,
-          guestName: form.get("guestName"),
+          invite: invite.code,
+          guestName: invite.name,
           attending,
           guestsCount: Number(form.get("guestsCount") ?? 1),
           meal: form.get("meal"),
-          dietary: form.get("dietary"),
           message: form.get("message"),
         }),
       });
@@ -92,6 +102,15 @@ export function RsvpForm({
   }
 
   const coming = attending === "yes";
+  const partyLimit = Math.min(settings.maxPartySize, invite?.partySize ?? settings.maxPartySize);
+
+  if (mode === "live" && (hostView || !invite)) {
+    return (
+      <p className="border px-6 py-8 text-center font-serif text-lg leading-relaxed text-[var(--muted)]" style={fieldStyle}>
+        Replies are received from each guest’s personal link. Open the Guests page to copy those links.
+      </p>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
@@ -102,7 +121,16 @@ export function RsvpForm({
       )}
       <label className="block">
         <span className={labelClass}>Your name</span>
-        <input required name="guestName" maxLength={120} autoComplete="name" className={fieldClass} style={fieldStyle} />
+        <input
+          required
+          name="guestName"
+          maxLength={120}
+          autoComplete="name"
+          defaultValue={invite?.name}
+          readOnly={Boolean(invite)}
+          className={fieldClass}
+          style={fieldStyle}
+        />
       </label>
 
       <fieldset>
@@ -140,13 +168,13 @@ export function RsvpForm({
         </p>
       )}
 
-      {coming && (settings.maxPartySize > 1 || settings.askMeal) && (
+      {coming && (partyLimit > 1 || settings.askMeal) && (
         <div className="grid grid-cols-2 gap-4">
-          {settings.maxPartySize > 1 && (
+          {partyLimit > 1 && (
             <label className="block">
               <span className={`${labelClass} block min-h-10`}>Attending, including you</span>
               <select name="guestsCount" defaultValue="1" className={`${fieldClass} bg-[var(--paper)]`} style={fieldStyle}>
-                {Array.from({ length: settings.maxPartySize }, (_, i) => i + 1).map((count) => (
+                {Array.from({ length: partyLimit }, (_, i) => i + 1).map((count) => (
                   <option key={count} value={count}>
                     {count}
                   </option>
@@ -167,13 +195,6 @@ export function RsvpForm({
             </label>
           )}
         </div>
-      )}
-
-      {coming && settings.askDietary && (
-        <label className="block">
-          <span className={labelClass}>Dietary requirements or allergies</span>
-          <input name="dietary" maxLength={300} placeholder="e.g. nut allergy, gluten free" className={fieldClass} style={fieldStyle} />
-        </label>
       )}
 
       <label className="block">

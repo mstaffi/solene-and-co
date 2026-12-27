@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { InvitationContent, TemplateConfig, TemplateTheme } from "@/lib/types";
+import type { GuestInvite, InvitationContent, TemplateConfig, TemplateTheme } from "@/lib/types";
 import type { ExperienceMode } from "../InvitationExperience";
 
 export type SceneProps = {
@@ -10,6 +10,8 @@ export type SceneProps = {
   theme: TemplateTheme;
   mode: ExperienceMode;
   slug?: string;
+  invite?: GuestInvite;
+  hostView?: boolean;
   nameClass: string;
   closed: boolean;
 };
