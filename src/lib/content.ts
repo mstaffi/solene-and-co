@@ -1,4 +1,4 @@
-import { ACCENTS, BACKGROUNDS, DEFAULT_FEATURES, DEFAULT_RSVP, EVENT_TYPES, NAME_FONTS } from "./options";
+import { ACCENTS, BACKGROUNDS, DEFAULT_FEATURES, DEFAULT_RSVP, EVENT_TYPES, NAME_FONTS, clampPartySize } from "./options";
 import { MUSIC_TRACKS } from "./templates";
 import type { CelebrationEvent, EventType, InvitationContent, InvitationFeatures, ScheduleItem } from "./types";
 
@@ -65,7 +65,11 @@ export function normalizeContent(input: InvitationContent): InvitationContent {
     events: raw.events ?? [],
     video: raw.video ?? "",
     background: raw.background ?? null,
-    rsvp: { ...DEFAULT_RSVP, ...raw.rsvp },
+    rsvp: {
+      ...DEFAULT_RSVP,
+      ...raw.rsvp,
+      maxPartySize: clampPartySize(Number(raw.rsvp?.maxPartySize ?? DEFAULT_RSVP.maxPartySize)),
+    },
     schedule: raw.schedule ?? [],
     photos: raw.photos ?? [],
   };
@@ -198,7 +202,7 @@ export function sanitizeContent(
       background,
       rsvp: {
         deadline,
-        maxPartySize: Number.isFinite(maxPartySize) ? Math.min(10, Math.max(1, maxPartySize)) : DEFAULT_RSVP.maxPartySize,
+        maxPartySize: clampPartySize(maxPartySize),
         askMeal: flag(rsvp.askMeal, DEFAULT_RSVP.askMeal),
         askDietary: flag(rsvp.askDietary, DEFAULT_RSVP.askDietary),
       },

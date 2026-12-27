@@ -44,7 +44,7 @@ export async function addGuestAction(_state: GuestFormState, formData: FormData)
   const partySize = Math.round(Number(formData.get("partySize")) || 1);
   if (!name) return { error: "Please enter the guest's name." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email address looks incomplete." };
-  if (partySize < 1 || partySize > 10) return { error: "Party size must be between 1 and 10." };
+  if (partySize < 1 || partySize > 2) return { error: "A guest can bring one person. Party size must be 1 or 2." };
 
   await addGuest({ invitationId, ownerId: user.id, name, email, partySize });
   revalidatePath(`/dashboard/${invitationId}/guests`);

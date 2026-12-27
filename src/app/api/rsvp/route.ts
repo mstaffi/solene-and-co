@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { addRsvp, getPublishedInvitation } from "@/lib/invitations";
-import { MEALS, rsvpClosed } from "@/lib/options";
+import { MEALS, clampPartySize, rsvpClosed } from "@/lib/options";
 
 function text(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       invitationId: invitation.id,
       guestName,
       attending,
-      guestsCount: coming ? Math.min(settings.maxPartySize, Math.max(1, requested)) : 0,
+      guestsCount: coming ? Math.min(clampPartySize(settings.maxPartySize), Math.max(1, requested)) : 0,
       meal: coming && settings.askMeal ? MEALS.find((meal) => meal.value === body.meal)?.value ?? "standard" : null,
       dietary: coming && settings.askDietary ? text(body.dietary, 300) : "",
       message: text(body.message, 1000),

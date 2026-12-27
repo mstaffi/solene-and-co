@@ -28,7 +28,7 @@ export function AddGuestForm({ invitationId }: { invitationId: string }) {
       </label>
       <label className="block">
         <span className={labelClass}>Party</span>
-        <input name="partySize" type="number" min={1} max={10} defaultValue={1} className={inputClass} />
+        <input name="partySize" type="number" min={1} max={2} defaultValue={1} className={inputClass} />
       </label>
       <button
         type="submit"

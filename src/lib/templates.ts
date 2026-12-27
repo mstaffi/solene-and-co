@@ -178,7 +178,7 @@ export const TEMPLATE_LIST: TemplateConfig[] = [
         { time: "3:30 pm", title: "Cake & candles" },
         { time: "4:15 pm", title: "Party favours & goodbyes" },
       ],
-      rsvp: { deadline: "2027-01-02", maxPartySize: 4, askMeal: false, askDietary: true },
+      rsvp: { deadline: "2027-01-02", maxPartySize: 2, askMeal: false, askDietary: true },
       features: { ...DEFAULT_FEATURES, scratch: true },
       heroImage: PHOTOS.cake,
       photos: [PHOTOS.cake, PHOTOS.tea, PHOTOS.gifts, PHOTOS.coquette],
