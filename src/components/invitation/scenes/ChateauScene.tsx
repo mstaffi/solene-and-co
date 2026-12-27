@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
-import { SharePanel } from "../SharePanel";
 import { CalendarButton } from "../CalendarButton";
 import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
@@ -51,7 +50,7 @@ function Chapter({ numeral, title, gold, children }: { numeral: string; title: s
 
 const outline = "inline-flex min-h-11 items-center justify-center border px-6 py-3 font-sans text-[10px] uppercase tracking-[0.24em] transition hover:bg-[var(--panel)]";
 
-export function ChateauScene({ template, content, theme, mode, slug, nameClass, closed }: SceneProps) {
+export function ChateauScene({ template, content, theme, mode, slug, invite, hostView, nameClass, closed }: SceneProps) {
   const gold = theme.line;
   const art = template.artwork;
   const { features } = content;
@@ -230,7 +229,7 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
         <div className="relative border px-5 pb-8 pt-14 sm:px-8" style={{ borderColor: gold }}>
           <WaxSeal color={theme.accent} initials={monogram} className="absolute -top-9 left-1/2 h-[72px] w-[72px] -translate-x-1/2 drop-shadow-[0_6px_8px_rgba(60,20,20,0.3)]" />
           <p className="mb-8 text-center font-serif text-lg italic text-[var(--muted)]">{rsvpLine(content, closed)}</p>
-          {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} />}
+          {!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} invite={invite} hostView={hostView} />}
         </div>
       ),
     });
@@ -341,12 +340,6 @@ export function ChateauScene({ template, content, theme, mode, slug, nameClass, 
             {chapter.body}
           </Chapter>
         ))}
-
-        {mode === "live" && slug && (
-          <section className="border-t px-6 py-12" style={{ borderColor: `${gold}55` }}>
-            <SharePanel path={`/i/${slug}`} dark={theme.ink} />
-          </section>
-        )}
 
         <footer className="px-6 pb-28 pt-6 text-center">
           <Flourish color={gold} className="mx-auto h-5 w-40" />

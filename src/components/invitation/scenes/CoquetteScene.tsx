@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Countdown } from "../Countdown";
 import { EventList, VideoFrame } from "../EventsAndVideo";
 import { RsvpForm } from "../RsvpForm";
-import { SharePanel } from "../SharePanel";
 import { CalendarButton } from "../CalendarButton";
 import { dateParts, firstNames, formatTime, mapLinks, rsvpLine } from "../format";
 import { AnimatedText } from "../motion/AnimatedText";
@@ -77,7 +76,7 @@ function Burst({ colors }: { colors: string[] }) {
 
 const pill = "inline-block rounded-full px-6 py-3 font-sans text-[10px] uppercase tracking-[0.24em]";
 
-export function CoquetteScene({ template, content, theme, mode, slug, nameClass, closed }: SceneProps) {
+export function CoquetteScene({ template, content, theme, mode, slug, invite, hostView, nameClass, closed }: SceneProps) {
   const pink = theme.line;
   const rose = theme.accent;
   const { features } = content;
@@ -341,14 +340,8 @@ export function CoquetteScene({ template, content, theme, mode, slug, nameClass,
           <Card pink={pink} bow="small">
             <Script color={rose} nameClass={nameClass}>Will you come?</Script>
             <p className="mb-8 mt-3 font-serif text-lg italic text-[var(--muted)]">{rsvpLine(content, closed)}</p>
-            <div className="text-left">{!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} />}</div>
+            <div className="text-left">{!closed && <RsvpForm mode={mode} slug={slug} settings={content.rsvp} invite={invite} hostView={hostView} />}</div>
           </Card>
-        )}
-
-        {mode === "live" && slug && (
-          <section className="rounded-[22px] bg-white px-6 py-10">
-            <SharePanel path={`/i/${slug}`} dark={theme.ink} />
-          </section>
         )}
 
         <footer className="rounded-[22px] bg-white/90 px-6 py-10 text-center">

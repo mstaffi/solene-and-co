@@ -22,15 +22,15 @@ Open [http://localhost:3000](http://localhost:3000).
 | `/checkout/{invitationId}` | Choose Essential / Signature / Bespoke and pay |
 | `/dashboard` | The customer's invitations |
 | `/dashboard/{id}/guests` | RSVP list and meal totals (owner only) |
-| `/i/{slug}` | Published invitation guests receive |
+| `/i/{slug}?invite={code}` | Private invitation link for one guest |
 
 ## Payments
 
-Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout is unavailable for customers. Set `OWNER_EMAILS` to the studio owner's sign-in email, or several emails separated by commas. Those accounts can publish an invitation without paying, then share `/i/{slug}` with guests. Optionally set `NEXT_PUBLIC_SITE_URL` for return URLs.
+Set `STRIPE_SECRET_KEY` to use Stripe Checkout (CAD). Without it, checkout is unavailable for customers. Set `OWNER_EMAILS` to the studio owner's sign-in email, or several emails separated by commas. Those accounts can publish an invitation without paying. Guests open the private link copied from the Guests page. Optionally set `NEXT_PUBLIC_SITE_URL` for return URLs.
 
 ## Data (Supabase)
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor. This creates the tables and a private `media` storage bucket.
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor. This creates the tables and a private `media` storage bucket. An existing project also needs `supabase/migrations/005_guest_invite_codes.sql` so each guest receives a private invitation link.
 2. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (the `sb_secret_...` key).
 
 Row level security is on for every table with no public policies, so the publishable key can read nothing. The Next.js server uses the secret key and checks ownership before returning invitations, orders, or guest replies.

@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { removeGuestAction } from "@/app/dashboard/actions";
 import { AddGuestForm } from "@/components/dashboard/AddGuestForm";
-import { SharePanel } from "@/components/invitation/SharePanel";
+import { CopyGuestLink } from "@/components/dashboard/CopyGuestLink";
 import { SiteFooter } from "@/components/storefront/SiteFooter";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { getCurrentUser } from "@/lib/auth";
 import { getOwnedInvitation, listGuests, listRsvps } from "@/lib/invitations";
+import { guestInvitePath } from "@/lib/invite";
 import { MEALS, displayNames } from "@/lib/options";
 import type { Rsvp } from "@/lib/types";
 
@@ -160,7 +161,8 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
       <section className="mt-14">
         <h2 className="font-display text-3xl">Guest list</h2>
         <p className="mt-2 font-serif text-lg text-stone">
-          Add the people you are inviting. Anyone on the list who has not replied under the same name counts as pending.
+          Add each person you are inviting, then send them their private link. Only that link can open the invitation and
+          send a reply. Anyone on the list who has not replied counts as pending.
         </p>
         <div className="mt-6 border border-line bg-ivory p-5">
           <AddGuestForm invitationId={invitation.id} />
@@ -171,12 +173,13 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
               const reply = latestByName.get(normalizeName(guest.name));
               const status = !reply ? "Pending" : reply.attending === "yes" ? "Attending" : "Declined";
               return (
-                <li key={guest.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <div>
+                <li key={guest.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1">
                     <p className="font-serif text-lg">{guest.name}</p>
                     <p className="font-sans text-xs text-stone">
                       {[guest.email, `party of ${guest.partySize}`].filter(Boolean).join(" · ")}
                     </p>
+                    {guest.inviteCode && <CopyGuestLink path={guestInvitePath(invitation.slug, guest.inviteCode)} />}
                   </div>
                   <div className="flex items-center gap-4">
                     <span className={`rounded-full px-2.5 py-0.5 font-sans text-[9px] uppercase tracking-[0.18em] ${status === "Pending" ? "bg-rose/30" : status === "Attending" ? "bg-lavender" : "bg-line/50"}`}>
@@ -198,9 +201,12 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
       </section>
 
       {live && (
-        <section className="mt-14 border border-line bg-ivory px-6 py-10">
-          <h2 className="mb-6 text-center font-display text-3xl">Share your invitation</h2>
-          <SharePanel path={`/i/${invitation.slug}`} />
+        <section className="mt-14 border border-line bg-ivory px-6 py-10 text-center">
+          <h2 className="font-display text-3xl">Private links</h2>
+          <p className="mx-auto mt-3 max-w-xl font-serif text-lg text-stone">
+            Send each guest the link beside their name. The general invitation address stays closed, so a forwarded copy
+            of that address cannot open the invitation.
+          </p>
         </section>
       )}
     </div>
