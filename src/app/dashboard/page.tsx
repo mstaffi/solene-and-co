@@ -123,9 +123,10 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
                   </p>
                   <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
                     <Link href={`/create?invitation=${invitation.id}`} className={action}>Edit</Link>
-                    <Link href={`/dashboard/${invitation.id}/preview`} className={action}>Preview</Link>
+                    <Link href={`/dashboard/${invitation.id}/preview`} className={action}>
+                      {live ? "View invitation" : "Preview"}
+                    </Link>
                     <Link href={`/dashboard/${invitation.id}/guests`} className={action}>Guests &amp; RSVPs</Link>
-                    {live && <Link href={`/i/${invitation.slug}`} className={action}>View live</Link>}
                   </div>
                   <div className="mt-auto pt-5">
                     {!paid && !ownerAccess && (

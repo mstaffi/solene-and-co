@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InvitationExperience } from "@/components/invitation/InvitationExperience";
 import { PrivateInvitation } from "@/components/invitation/PrivateInvitation";
-import { getCurrentUser } from "@/lib/auth";
 import { getGuestByInvite, getPublishedInvitation as loadPublished } from "@/lib/invitations";
 import { normalizeInviteCode } from "@/lib/invite";
 import { EVENT_TYPES, displayNames } from "@/lib/options";
@@ -21,10 +20,7 @@ async function viewerAccess(slug: string, inviteCode: string) {
   const template = getTemplate(invitation?.templateId);
   if (!invitation || !template) return null;
   const guest = inviteCode ? await getGuestByInvite(invitation.id, inviteCode) : null;
-  if (guest) return { invitation, template, guest, hostView: false };
-  const user = await getCurrentUser();
-  if (user?.id === invitation.ownerId) return { invitation, template, guest: null, hostView: true };
-  return { invitation, template, guest: null, hostView: false };
+  return { invitation, template, guest };
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/i/[slug]">): Promise<Metadata> {
@@ -32,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/i/[
   const inviteCode = inviteFrom(await searchParams);
   const access = await viewerAccess(slug, inviteCode);
   if (!access) return { title: "Invitation · Solène Digital Studio", robots: { index: false } };
-  if (!access.guest && !access.hostView) {
+  if (!access.guest) {
     return { title: "Private invitation · Solène Digital Studio", robots: { index: false, follow: false } };
   }
 
@@ -52,7 +48,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/i/[
       type: "website",
       title,
       description,
-      url: access.guest ? `/i/${invitation.slug}?invite=${access.guest.inviteCode}` : `/i/${invitation.slug}`,
+      url: `/i/${invitation.slug}?invite=${access.guest.inviteCode}`,
       siteName: "Solène Digital Studio",
       images: [{ url: image, alt: names }],
     },
@@ -76,7 +72,7 @@ async function PublishedInvitation({
   const inviteCode = inviteFrom(await searchParams);
   const access = await viewerAccess(slug, inviteCode);
   if (!access) notFound();
-  if (!access.guest && !access.hostView) return <PrivateInvitation />;
+  if (!access.guest) return <PrivateInvitation />;
 
   return (
     <InvitationExperience
@@ -84,12 +80,7 @@ async function PublishedInvitation({
       content={access.invitation.content}
       mode="live"
       slug={access.invitation.slug}
-      hostView={access.hostView}
-      invite={
-        access.guest
-          ? { code: access.guest.inviteCode, name: access.guest.name, partySize: access.guest.partySize }
-          : undefined
-      }
+      invite={{ code: access.guest.inviteCode, name: access.guest.name, partySize: access.guest.partySize }}
     />
   );
 }
