@@ -167,6 +167,11 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
         <div className="mt-6 border border-line bg-ivory p-5">
           <AddGuestForm invitationId={invitation.id} />
         </div>
+        {guests.length === 0 && (
+          <p className="mt-4 font-serif text-lg text-stone">
+            No guests yet. Add a guest above, and their private link will appear under their name.
+          </p>
+        )}
         {guests.length > 0 && (
           <ul className="mt-4 divide-y divide-line border border-line bg-ivory">
             {guests.map((guest) => {
@@ -204,8 +209,8 @@ async function Guests({ params }: Pick<PageProps<"/dashboard/[id]/guests">, "par
         <section className="mt-14 border border-line bg-ivory px-6 py-10 text-center">
           <h2 className="font-display text-3xl">Private links</h2>
           <p className="mx-auto mt-3 max-w-xl font-serif text-lg text-stone">
-            Send each guest the link beside their name. The general invitation address stays closed, so a forwarded copy
-            of that address cannot open the invitation.
+            Each guest’s link appears under their name in the list above. Copy that link and send it to them. The old
+            invitation address shows a private notice and does not open the invitation.
           </p>
         </section>
       )}

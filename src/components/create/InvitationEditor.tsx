@@ -112,7 +112,6 @@ export function InvitationEditor({
   status,
   paid,
   ownerAccess,
-  slug,
 }: {
   initialTemplateId: string;
   initialContent: InvitationContent;
@@ -120,7 +119,6 @@ export function InvitationEditor({
   status?: "draft" | "published";
   paid?: boolean;
   ownerAccess?: boolean;
-  slug?: string;
 }) {
   const router = useRouter();
   const [templateId, setTemplateId] = useState(initialTemplateId);
@@ -685,9 +683,9 @@ export function InvitationEditor({
                 Next · {STEPS[step + 1].label} →
               </button>
             ) : published ? (
-              slug && (
-                <Link href={`/i/${slug}`} className="bg-charcoal px-5 py-3.5 font-sans text-[10px] uppercase tracking-[0.22em] text-cream">
-                  View live invitation
+              invitationId && (
+                <Link href={`/dashboard/${invitationId}/preview`} className="bg-charcoal px-5 py-3.5 font-sans text-[10px] uppercase tracking-[0.22em] text-cream">
+                  View invitation
                 </Link>
               )
             ) : paid || ownerAccess ? (

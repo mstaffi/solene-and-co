@@ -57,7 +57,7 @@ async function Result({ searchParams }: Pick<PageProps<"/checkout/success">, "se
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {live ? (
-            <Link href={`/i/${invitation.slug}`} className={button}>View invitation</Link>
+            <Link href={`/dashboard/${invitation.id}/preview`} className={button}>View invitation</Link>
           ) : (
             <form action={publishAction}>
               <input type="hidden" name="invitationId" value={invitation.id} />

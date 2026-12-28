@@ -107,7 +107,6 @@ async function CreateFlow({ searchParams }: Pick<PageProps<"/create">, "searchPa
           status={existing?.status}
           paid={Boolean(existing?.plan)}
           ownerAccess={isSiteOwner(user.email)}
-          slug={existing?.slug}
         />
       </div>
     </div>
