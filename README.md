@@ -1,5 +1,7 @@
 # Solène Digital Studio
 
+The private 2027 life dashboard lives in [`year-of-becoming`](year-of-becoming/README.md). It does not change the invitation studio.
+
 Digital invitation marketplace: a template gallery with live demos, an account-based creation flow, checkout, published invitations with RSVP, and a host guest list.
 
 ## Run
