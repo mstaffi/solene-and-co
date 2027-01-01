@@ -2,9 +2,6 @@
 
 # dependencies
 /node_modules
-/year-of-becoming/node_modules
-/year-of-becoming/.next/
-/year-of-becoming/out/
 /.pnp
 .pnp.*
 .yarn/*
